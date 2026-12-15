@@ -154,7 +154,7 @@ Typical personal state is stored in `localStorage`, including Planner data, Stic
 - shadcn/ui-style components
 - Lucide icons
 - Browser `localStorage` for local personal state
-- Render for deployment
+- Vercel for deployment
 - GitHub for source control
 
 ## Repository organization
@@ -233,7 +233,7 @@ npm start
 
 ## Deployment
 
-The production application is deployed from the `main` branch to Render.
+The production application is deployed from the `main` branch to Vercel.
 
 Normal workflow:
 
@@ -242,14 +242,14 @@ change code
    ↓
 commit / push to main
    ↓
-Render auto-deploy
+Vercel auto-deploy
    ↓
 build
    ↓
 production
 ```
 
-Always verify the Render deployment status after pushing a production change.
+Always verify the Vercel deployment status after pushing a production change.
 
 ## UI principles
 
@@ -273,7 +273,7 @@ Each refresh should:
 5. Remove closed/stale opportunity records from the active radar while preserving local personal state where IDs remain relevant.
 6. Check important internal navigation routes, especially the unified Planner.
 7. Verify list/grid controls, official source links, logos and unique visual seeds.
-8. Commit verified changes directly to `main` so Render can auto-deploy.
+8. Commit verified changes directly to `main` so Vercel can auto-deploy.
 
 ## Security and reliability
 
@@ -288,4 +288,4 @@ Each refresh should:
 
 Repository: `https://github.com/harinish45/StreamEarn-8`
 
-Production: `https://streamearn-ai.onrender.com/`
+Production: deployed through the connected Vercel project.

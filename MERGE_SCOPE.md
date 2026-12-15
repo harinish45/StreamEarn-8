@@ -17,4 +17,4 @@ Product boundaries:
 - Scheduler content is append-only and deduplicated; it never replaces or automatically deletes stored scheduler items.
 - Internships and Scholarships remain separate workflows.
 
-The deployment remains the existing Render web service.
+The deployment target is the connected Vercel project.

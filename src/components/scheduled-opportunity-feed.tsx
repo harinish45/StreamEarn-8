@@ -25,7 +25,7 @@ export function ScheduledOpportunityFeed({ kind }: { kind: Kind }) {
     else setLoadingMore(true);
     setError(false);
     try {
-      const response = await fetch(`/api/scheduler?category=${category}&limit=${PAGE_SIZE}&offset=${nextOffset}`, { cache: 'no-store' });
+      const response = await fetch(`/api/scheduler?category=${category}&freshDays=30&limit=${PAGE_SIZE}&offset=${nextOffset}`, { cache: 'no-store' });
       if (!response.ok) throw new Error('Failed to load');
       const data = await response.json();
       const rows = Array.isArray(data) ? data : [];
@@ -42,7 +42,11 @@ export function ScheduledOpportunityFeed({ kind }: { kind: Kind }) {
     }
   };
 
-  useEffect(() => { void load(0); }, [category]);
+  useEffect(() => {
+    void load(0);
+    const timer = window.setInterval(() => void load(0), 15 * 60_000);
+    return () => window.clearInterval(timer);
+  }, [category]);
 
   const allSelected = items.length > 0 && selected.length === items.length;
   const selectedSet = useMemo(() => new Set(selected), [selected]);
@@ -78,10 +82,10 @@ export function ScheduledOpportunityFeed({ kind }: { kind: Kind }) {
         <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[.16em] text-primary">
           {kind === 'Internship' ? <BriefcaseBusiness className="h-3.5 w-3.5" /> : <GraduationCap className="h-3.5 w-3.5" />}
           Active opportunities
-          <Badge variant="outline" className="text-[8px]">Verified feed</Badge>
+          <Badge variant="outline" className="text-[8px]">Last 30 days</Badge>
         </div>
         <h2 className="mt-1 text-lg font-semibold">Current {kind.toLowerCase()} opportunities</h2>
-        <p className="mt-1 max-w-2xl text-xs text-muted-foreground">New scheduler runs append records. Existing records are never replaced.</p>
+        <p className="mt-1 max-w-2xl text-xs text-muted-foreground">Only recently published, non-archived records from the weekly verified scheduler are shown.</p>
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
         <Button type="button" variant="ghost" size="sm" onClick={() => void load(0)} disabled={loading || loadingMore} className="text-[10px]">
@@ -115,7 +119,7 @@ export function ScheduledOpportunityFeed({ kind }: { kind: Kind }) {
             </div>
             <p className="mt-2 line-clamp-3 text-xs leading-4 text-muted-foreground">{item.description}</p>
             <div className="mt-3 flex items-center justify-between gap-2">
-              <span className="text-[9px] text-muted-foreground">Verified {new Date(item.created_at).toLocaleDateString()}</span>
+              <span className="text-[9px] text-muted-foreground">Published {new Date(item.published_at || item.created_at).toLocaleDateString()}</span>
               <a href={item.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[10px] font-medium text-primary hover:underline">Open source <ExternalLink className="h-3 w-3" /></a>
             </div>
           </div>

@@ -16,6 +16,8 @@ export async function GET(request: NextRequest) {
   const offsetValue = Number(params.get('offset') || 0);
   const limit = Number.isInteger(limitValue) ? Math.min(100, Math.max(1, limitValue)) : 50;
   const offset = Number.isInteger(offsetValue) ? Math.max(0, offsetValue) : 0;
+  const requestedFreshDays = Number(params.get('freshDays') || 0);
+  const freshDays = Number.isInteger(requestedFreshDays) && requestedFreshDays >= 1 && requestedFreshDays <= 90 ? requestedFreshDays : 0;
   if (category && !isSchedulerCategory(category)) {
     return NextResponse.json({ error: 'Invalid category' }, { status: 400 });
   }
@@ -35,7 +37,7 @@ export async function GET(request: NextRequest) {
       .range(offset, offset + limit);
 
     if (category) q = q.eq('category', category);
-
+    if (freshDays) q = q.gte('published_at', new Date(Date.now() - freshDays * 86_400_000).toISOString());
     const { data, error } = await q;
     if (error) throw error;
 

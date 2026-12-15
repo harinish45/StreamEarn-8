@@ -6,9 +6,9 @@ import {
   BadgeCheck,
   BriefcaseBusiness,
   Clock3,
-  GraduationCap,
   Lightbulb,
   Radar,
+  ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import { Header } from '@/components/header';
@@ -18,25 +18,13 @@ const cards = [
     href: '/internships',
     label: 'INTERNSHIPS',
     title: 'Get real-world experience',
-    description: 'Company, research and engineering internships with application tracking and official-source links.',
+    description: 'Fresh, weekly verified internships limited to the last 30 days with official-source links.',
     action: 'Explore internships',
     icon: BriefcaseBusiness,
     accent: 'from-blue-600/25 via-cyan-500/10 to-transparent',
     iconTone: 'text-cyan-300',
     stat: 'Experience',
     meta: 'Build your resume',
-  },
-  {
-    href: '/scholarships',
-    label: 'SCHOLARSHIPS',
-    title: 'Find funding for your degree',
-    description: 'Undergraduate-focused scholarships filtered for eligibility, timing and official application sources.',
-    action: 'Explore scholarships',
-    icon: GraduationCap,
-    accent: 'from-emerald-600/25 via-lime-500/10 to-transparent',
-    iconTone: 'text-emerald-300',
-    stat: 'Funding',
-    meta: 'Support your studies',
   },
   {
     href: '/programs',
@@ -49,6 +37,18 @@ const cards = [
     iconTone: 'text-fuchsia-300',
     stat: 'Growth',
     meta: 'Skills + community + network',
+  },
+  {
+    href: '/cybersecurity',
+    label: 'CYBERSECURITY',
+    title: 'Practice blue team & AI security',
+    description: 'Free-access labs for SOC, DFIR, web security, CTFs and AI/LLM red-teaming challenges.',
+    action: 'Open practice labs',
+    icon: ShieldCheck,
+    accent: 'from-emerald-600/25 via-lime-500/10 to-transparent',
+    iconTone: 'text-emerald-300',
+    stat: 'Free Practice',
+    meta: 'Hands-on defense & offense',
   },
 ];
 
@@ -64,20 +64,20 @@ export default function OpportunitiesPage() {
               <div className="max-w-3xl">
                 <div className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-background/55 px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[.18em] text-muted-foreground backdrop-blur">
                   <Radar className="h-3.5 w-3.5 text-primary" />
-                  Opportunity Hub
+                  Programs & Opportunities Hub
                 </div>
                 <h1 className="mt-4 max-w-2xl font-serif text-4xl italic tracking-tight md:text-5xl">
-                  Find opportunities that move you forward.
+                  Build your career momentum.
                 </h1>
                 <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
-                  Discover ways to gain experience, reduce study costs, build skills and expand your network.
-                  Each radar keeps the next step close to the official source.
+                  A focused hub for active internships, student programs and free hands-on cybersecurity practice.
+                  Scholarship tracking has been retired.
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2 text-[10px]">
                   {[
                     ['Verified sources', BadgeCheck],
-                    ['Application tracking', Clock3],
-                    ['Student-focused', Sparkles],
+                    ['Weekly fresh feed', Clock3],
+                    ['Free practice labs', Sparkles],
                   ].map(([label, Icon]) => (
                     <span key={String(label)} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/50 px-2.5 py-1.5 text-muted-foreground">
                       <Icon className="h-3.5 w-3.5 text-primary" />
@@ -89,8 +89,8 @@ export default function OpportunitiesPage() {
 
               <div className="hidden min-w-52 rounded-2xl border border-border/70 bg-background/45 p-4 text-right backdrop-blur sm:block">
                 <div className="font-mono text-[9px] uppercase tracking-[.18em] text-muted-foreground">Your next move</div>
-                <div className="mt-2 text-2xl font-semibold">Pick a radar</div>
-                <div className="mt-1 text-[10px] leading-4 text-muted-foreground">Open one lane and start tracking applications.</div>
+                <div className="mt-2 text-2xl font-semibold">Pick a lane</div>
+                <div className="mt-1 text-[10px] leading-4 text-muted-foreground">Explore internships, programs or free security labs.</div>
               </div>
             </div>
           </div>
@@ -103,7 +103,7 @@ export default function OpportunitiesPage() {
               <h2 className="mt-1 font-serif text-2xl tracking-tight md:text-3xl">Explore your next opportunity</h2>
             </div>
             <span className="hidden rounded-full border border-border bg-card px-2.5 py-1 text-[9px] text-muted-foreground sm:inline-flex">
-              Discover → Track → Apply
+              Discover → Practice → Apply
             </span>
           </div>
 

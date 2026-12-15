@@ -69,7 +69,6 @@ const sourceLinks: Omit<ResourceLink, 'isFavorite' | 'visitCount'>[] = [
   { id: '66', title: 'DLF', url: 'https://www.dlf.in/', description: 'Integrated real-estate development and infrastructure.', tags: ['Business', 'Real Estate', 'India'] },
   { id: '67', title: 'GitHub', url: 'https://github.com/', description: 'Code hosting, collaboration and developer ecosystem.', tags: ['Platforms', 'Developer'] },
   { id: '68', title: 'Vercel', url: 'https://vercel.com/', description: 'Frontend deployment and application infrastructure.', tags: ['Platforms', 'Developer'] },
-  { id: '69', title: 'Render', url: 'https://render.com/', description: 'Cloud hosting for web services and applications.', tags: ['Platforms', 'Developer'] },
   { id: '70', title: 'Firebase', url: 'https://firebase.google.com/', description: 'Application backend, authentication and cloud services.', tags: ['Platforms', 'Developer'] },
   { id: '71', title: 'Supabase', url: 'https://supabase.com/', description: 'Open-source backend platform with database and authentication.', tags: ['Platforms', 'Developer'] },
   { id: '72', title: 'MongoDB Atlas', url: 'https://www.mongodb.com/atlas', description: 'Managed cloud database platform.', tags: ['Platforms', 'Developer'] },

@@ -9,7 +9,7 @@ const groups = [
  {label:'Overview',items:[{href:'/',label:'Command Center',icon:LayoutDashboard},{href:'/news',label:'AI Tech News',icon:Newspaper}]},
  {label:'AI Intelligence',items:[{href:'/ai-tools',label:'AI Tools',icon:Sparkles},{href:'/hub',label:'Resource Hub',icon:Library}]},
  {label:'Build & Earn',items:[{href:'/earnings',label:'Earning Opportunities',icon:WalletCards},{href:'/directory',label:'Directory',icon:Compass}]},
- {label:'Opportunities',items:[{href:'/internships',label:'Internships',icon:BriefcaseBusiness},{href:'/scholarships',label:'Scholarships',icon:Sparkles},{href:'/programs',label:'Programs',icon:Lightbulb}]},
+ {label:'Programs',items:[{href:'/opportunities',label:'Hub',icon:Sparkles},{href:'/programs',label:'Programs',icon:Lightbulb},{href:'/internships',label:'Internships',icon:BriefcaseBusiness}]},
  {label:'Projects',items:[{href:'/projects',label:'Project Command Center',icon:FolderKanban}]},
  {label:'Personal',items:[{href:'/planner',label:'Planner',icon:ClipboardList}]},
  {label:'Security',items:[{href:'/cybersecurity',label:'Cybersecurity',icon:ShieldCheck}]},
