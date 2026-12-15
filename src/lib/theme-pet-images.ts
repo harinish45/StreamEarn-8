@@ -1,73 +1,177 @@
-const svg = (content: string) => `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">${content}</svg>`)}`;
+const svg = (content: string) =>
+  `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">${content}</svg>`)}`;
 
-// Lightweight transparent mascot companions. No raster photo backgrounds, no canvas
-// processing, and no external assets: crisp at every size with minimal runtime cost.
+// Shared ambient contact shadow + glossy 3D eye helper
+const shadow = (color = '#000', opacity = 0.34) =>
+  `<ellipse cx="128" cy="226" rx="58" ry="11" fill="${color}" fill-opacity="${opacity}"/>`;
+
+const eye3d = (cx: number, cy: number, iris = '#0f172a', glow = '#fff', r = 11) => `
+  <circle cx="${cx}" cy="${cy}" r="${r}" fill="${iris}"/>
+  <circle cx="${cx}" cy="${cy + 1}" r="${r * 0.82}" fill="url(#eye-depth)"/>
+  <circle cx="${cx - r * 0.34}" cy="${cy - r * 0.34}" r="${r * 0.32}" fill="${glow}"/>
+  <circle cx="${cx + r * 0.28}" cy="${cy + r * 0.28}" r="${r * 0.14}" fill="${glow}" fill-opacity="0.72"/>
+`;
+
+// Sculpted 3D-shaded mascot companions with radial lighting, specular rim highlights,
+// ambient contact shadows, and crisp vector clarity (zero raster bloat, zero filter lag).
 const pet_hp = svg(`
-<defs><linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7f1d1d"/><stop offset="1" stop-color="#b91c1c"/></linearGradient></defs>
-<path d="M66 188c-10-31 1-62 24-80 8-7 14-16 18-28 5-16 16-23 20-23s15 7 20 23c4 12 10 21 18 28 23 18 34 49 24 80-20 17-40 25-62 25s-42-8-62-25Z" fill="#d9a37f" stroke="#241b1b" stroke-width="8"/>
-<path d="M92 89c-4-17-3-32 6-46l20 25 10-18 14 18 20-25c9 14 10 29 6 46-18-8-51-8-76 0Z" fill="#b45309" stroke="#241b1b" stroke-width="8"/>
-<path d="M73 139c14 12 24 16 47 16s33-4 47-16v35c-14 10-29 14-47 14s-33-4-47-14Z" fill="url(#c)"/>
-<circle cx="103" cy="126" r="6" fill="#241b1b"/><circle cx="153" cy="126" r="6" fill="#241b1b"/>
-<path d="M116 145c7 5 17 5 24 0" fill="none" stroke="#241b1b" stroke-width="6" stroke-linecap="round"/>`);
+<defs>
+  <radialGradient id="body" cx="38%" cy="28%" r="72%"><stop offset="0%" stop-color="#f7d2b4"/><stop offset="52%" stop-color="#d89b6f"/><stop offset="100%" stop-color="#8f5331"/></radialGradient>
+  <radialGradient id="robe" cx="35%" cy="22%" r="80%"><stop offset="0%" stop-color="#ef4444"/><stop offset="55%" stop-color="#991b1b"/><stop offset="100%" stop-color="#450a0a"/></radialGradient>
+  <radialGradient id="scarf" cx="35%" cy="20%" r="80%"><stop offset="0%" stop-color="#fde047"/><stop offset="60%" stop-color="#eab308"/><stop offset="100%" stop-color="#a16207"/></radialGradient>
+  <radialGradient id="hair" cx="35%" cy="22%" r="75%"><stop offset="0%" stop-color="#5b341c"/><stop offset="65%" stop-color="#2b170b"/><stop offset="100%" stop-color="#120904"/></radialGradient>
+  <radialGradient id="eye-depth" cx="50%" cy="60%" r="60%"><stop offset="0%" stop-color="#1e293b" stop-opacity="0.1"/><stop offset="100%" stop-color="#020617" stop-opacity="0.85"/></radialGradient>
+  <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef3c7" stop-opacity="0.75"/><stop offset="45%" stop-color="#fef3c7" stop-opacity="0"/></linearGradient>
+</defs>
+${shadow('#1a0d08', 0.36)}
+<ellipse cx="128" cy="178" rx="64" ry="44" fill="url(#robe)"/>
+<path d="M84 150c12 12 30 18 44 18s32-6 44-18l8 46c-18 14-35 20-52 20s-34-6-52-20Z" fill="url(#robe)"/>
+<path d="M82 147c16 14 76 14 92 0l4 20c-22 14-78 14-100 0Z" fill="url(#scarf)"/>
+<ellipse cx="128" cy="112" rx="62" ry="56" fill="url(#body)"/>
+<ellipse cx="106" cy="82" rx="28" ry="14" fill="#fff" fill-opacity="0.22" transform="rotate(-18 106 82)"/>
+<path d="M68 104c-2-36 22-66 60-66 36 0 62 28 60 66-10-16-24-26-38-28l-10-14-14 14-18-10-10 16c-12 4-22 12-30 22Z" fill="url(#hair)"/>
+<path d="M126 67l-8 16h10l-7 16" stroke="#fde047" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="103" cy="115" r="20" fill="#fff" fill-opacity="0.09" stroke="#f59e0b" stroke-width="4.5"/>
+<circle cx="153" cy="115" r="20" fill="#fff" fill-opacity="0.09" stroke="#f59e0b" stroke-width="4.5"/>
+<path d="M123 115h10" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round"/>
+${eye3d(103, 115, '#1e1b18', '#ffffff', 9.5)}
+${eye3d(153, 115, '#1e1b18', '#ffffff', 9.5)}
+<path d="M114 139c8 7 20 7 28 0" stroke="#7c2d12" stroke-width="4.5" stroke-linecap="round"/>
+<ellipse cx="128" cy="112" rx="62" ry="56" stroke="url(#rim)" stroke-width="2.5"/>
+`);
 
 const pet_st = svg(`
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#65111b"/><stop offset="1" stop-color="#d62f42"/></linearGradient></defs>
-<path d="M62 190c-7-37 5-68 28-87 10-8 17-17 22-31 3-9 9-14 16-14s13 5 16 14c5 14 12 23 22 31 23 19 35 50 28 87-19 16-42 23-66 23s-47-7-66-23Z" fill="url(#g)" stroke="#210b0f" stroke-width="8"/>
-<path d="M87 105 71 70l31 15 18-35 17 35 31-15-16 35c-14-7-32-11-48-10-6 0-12 1-17 2Z" fill="#84202f" stroke="#210b0f" stroke-width="7" stroke-linejoin="round"/>
-<circle cx="105" cy="133" r="7" fill="#ffd7d7" stroke="#210b0f" stroke-width="4"/><circle cx="151" cy="133" r="7" fill="#ffd7d7" stroke="#210b0f" stroke-width="4"/>
-<path d="M99 158c12 10 46 10 58 0" fill="none" stroke="#ffd7d7" stroke-width="7" stroke-linecap="round"/>
-<path d="M92 188c21 8 51 8 72 0" fill="none" stroke="#ed5a67" stroke-width="9" stroke-linecap="round"/>`);
+<defs>
+  <radialGradient id="body" cx="38%" cy="28%" r="74%"><stop offset="0%" stop-color="#fb7185"/><stop offset="48%" stop-color="#be123c"/><stop offset="100%" stop-color="#3b0714"/></radialGradient>
+  <radialGradient id="petal" cx="35%" cy="25%" r="80%"><stop offset="0%" stop-color="#fda4af"/><stop offset="55%" stop-color="#9f1239"/><stop offset="100%" stop-color="#2a0610"/></radialGradient>
+  <radialGradient id="core" cx="50%" cy="45%" r="60%"><stop offset="0%" stop-color="#450a14"/><stop offset="100%" stop-color="#090204"/></radialGradient>
+  <radialGradient id="eye-depth" cx="50%" cy="60%" r="60%"><stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="100%" stop-color="#450a14" stop-opacity="0.35"/></radialGradient>
+</defs>
+${shadow('#160208', 0.42)}
+<ellipse cx="128" cy="182" rx="54" ry="38" fill="url(#body)"/>
+<path d="M128 38 148 92 204 72 164 118 206 160 150 154 128 206 106 154 50 160 92 118 52 72 108 92Z" fill="url(#petal)"/>
+<ellipse cx="128" cy="122" rx="48" ry="44" fill="url(#core)"/>
+<circle cx="128" cy="122" r="34" stroke="#fda4af" stroke-opacity="0.45" stroke-width="2.5"/>
+<circle cx="106" cy="108" r="10" fill="#ffe4e6"/>
+<circle cx="150" cy="108" r="10" fill="#ffe4e6"/>
+<circle cx="104" cy="106" r="4" fill="#fff"/>
+<circle cx="148" cy="106" r="4" fill="#fff"/>
+<path d="M104 136c14 11 34 11 48 0" stroke="#fda4af" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="110" cy="70" rx="18" ry="8" fill="#fff" fill-opacity="0.22" transform="rotate(-35 110 70)"/>
+`);
 
 const pet_pirates = svg(`
-<path d="M64 189c-11-32 1-69 27-87 11-8 17-17 21-28 6-15 17-23 24-23s18 8 24 23c4 11 10 20 21 28 26 18 38 55 27 87-20 16-42 24-72 24s-52-8-72-24Z" fill="#b65f30" stroke="#2a1810" stroke-width="8"/>
-<path d="M83 88c17-26 74-26 91 0-20-6-71-6-91 0Z" fill="#161616" stroke="#2a1810" stroke-width="7"/>
-<path d="M104 81c3-22 9-36 15-43 6 7 12 21 15 43" fill="#222" stroke="#2a1810" stroke-width="7"/>
-<path d="M119 42c16 3 27 10 34 20-16-5-26-4-34-1" fill="#d2a23a"/>
-<circle cx="105" cy="132" r="6" fill="#23150e"/><circle cx="151" cy="132" r="6" fill="#23150e"/>
-<path d="M111 152c8 7 26 7 34 0" fill="none" stroke="#23150e" stroke-width="6" stroke-linecap="round"/>
-<path d="M96 188c15 8 49 8 64 0" fill="none" stroke="#e0ad52" stroke-width="8" stroke-linecap="round"/>`);
+<defs>
+  <radialGradient id="body" cx="38%" cy="28%" r="74%"><stop offset="0%" stop-color="#f0b68c"/><stop offset="55%" stop-color="#b46539"/><stop offset="100%" stop-color="#5c2d16"/></radialGradient>
+  <radialGradient id="hat" cx="35%" cy="24%" r="78%"><stop offset="0%" stop-color="#4b5563"/><stop offset="55%" stop-color="#1f2937"/><stop offset="100%" stop-color="#090d14"/></radialGradient>
+  <radialGradient id="gold" cx="30%" cy="20%" r="80%"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#eab308"/><stop offset="100%" stop-color="#854d0e"/></radialGradient>
+  <radialGradient id="eye-depth" cx="50%" cy="60%" r="60%"><stop offset="0%" stop-color="#1e293b" stop-opacity="0.1"/><stop offset="100%" stop-color="#020617" stop-opacity="0.85"/></radialGradient>
+</defs>
+${shadow('#1a0e06', 0.38)}
+<ellipse cx="128" cy="182" rx="58" ry="38" fill="url(#hat)"/>
+<ellipse cx="128" cy="126" rx="58" ry="52" fill="url(#body)"/>
+<path d="M52 96c28-34 124-34 152 0-16 14-48 16-76 12-28 4-60 2-76-12Z" fill="url(#hat)"/>
+<path d="M84 86c10-28 32-44 44-44s34 16 44 44c-28-6-60-6-88 0Z" fill="url(#hat)"/>
+<path d="M82 96c28-8 64-8 92 0" stroke="url(#gold)" stroke-width="5" stroke-linecap="round"/>
+<circle cx="128" cy="68" r="9" fill="url(#gold)"/>
+<path d="M98 124h26v18c-8 7-18 7-26 0Z" fill="#111827"/>
+<path d="M74 114c24 8 62 12 108 6" stroke="#111827" stroke-width="4"/>
+${eye3d(150, 127, '#1e1b18', '#ffffff', 9.5)}
+<path d="M114 152c9 6 21 6 30 0" stroke="#451a03" stroke-width="4.5" stroke-linecap="round"/>
+<ellipse cx="106" cy="58" rx="18" ry="6" fill="#fff" fill-opacity="0.2" transform="rotate(-14 106 58)"/>
+`);
 
 const pet_dark = svg(`
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a855f7"/><stop offset="1" stop-color="#3b0764"/></linearGradient></defs>
-<path d="M65 185c-8-35 4-68 30-85 13-9 20-20 24-35 3-11 8-17 13-17s10 6 13 17c4 15 11 26 24 35 26 17 38 50 30 85-20 18-41 26-67 26s-47-8-67-26Z" fill="#15111f" stroke="#8b5cf6" stroke-width="8"/>
-<path d="M89 103 75 70l29 17 28-39 17 39 30-17-15 33c-25-10-51-10-75 0Z" fill="#211532" stroke="#8b5cf6" stroke-width="7" stroke-linejoin="round"/>
-<circle cx="105" cy="130" r="7" fill="#c4b5fd"/><circle cx="151" cy="130" r="7" fill="#c4b5fd"/>
-<path d="M106 155h44" stroke="#a78bfa" stroke-width="7" stroke-linecap="round"/>
-<path d="M95 187c17 8 49 8 66 0" fill="none" stroke="#7c3aed" stroke-width="9" stroke-linecap="round"/>
-<path d="M128 59v116" stroke="#ffffff" stroke-opacity=".2" stroke-width="2"/>`);
+<defs>
+  <radialGradient id="body" cx="38%" cy="28%" r="74%"><stop offset="0%" stop-color="#c084fc"/><stop offset="48%" stop-color="#581c87"/><stop offset="100%" stop-color="#140724"/></radialGradient>
+  <radialGradient id="hood" cx="34%" cy="22%" r="76%"><stop offset="0%" stop-color="#3b2266"/><stop offset="60%" stop-color="#180d2e"/><stop offset="100%" stop-color="#07040f"/></radialGradient>
+  <radialGradient id="glow-eye" cx="50%" cy="45%" r="60%"><stop offset="0%" stop-color="#ffffff"/><stop offset="55%" stop-color="#c4b5fd"/><stop offset="100%" stop-color="#7c3aed"/></radialGradient>
+</defs>
+${shadow('#0f0520', 0.48)}
+<ellipse cx="128" cy="184" rx="58" ry="38" fill="url(#hood)"/>
+<path d="M62 178c-6-58 18-124 66-124s72 66 66 124c-26 24-106 24-132 0Z" fill="url(#hood)"/>
+<ellipse cx="128" cy="126" rx="46" ry="44" fill="url(#body)"/>
+<circle cx="108" cy="124" r="10.5" fill="url(#glow-eye)"/>
+<circle cx="148" cy="124" r="10.5" fill="url(#glow-eye)"/>
+<path d="M110 150h36" stroke="#ddd6fe" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M84 94c18-24 58-28 84-6" stroke="#a855f7" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="108" cy="76" rx="22" ry="10" fill="#e9d5ff" fill-opacity="0.18" transform="rotate(-24 108 76)"/>
+`);
 
 const pet_spider = svg(`
-<path d="M77 182c-17-14-24-34-18-52 5-15 18-26 37-32-1-26 11-39 32-39s33 13 32 39c19 6 32 17 37 32 6 18-1 38-18 52-17 14-34 21-52 21s-35-7-50-21Z" fill="#d92534" stroke="#101827" stroke-width="8"/>
-<path d="M96 97c9-9 34-9 44 0v47c-12 9-32 9-44 0Z" fill="#13213c"/>
-<path d="M79 121 52 101M77 139l-30 5M179 121l27-20M181 139l30 5" stroke="#111827" stroke-width="9" stroke-linecap="round"/>
-<circle cx="111" cy="120" r="5" fill="#fff"/><circle cx="145" cy="120" r="5" fill="#fff"/>
-<path d="M128 98v86M104 111l48 55M152 111l-48 55" stroke="#fff" stroke-opacity=".22" stroke-width="3"/>`);
+<defs>
+  <radialGradient id="mask" cx="38%" cy="26%" r="74%"><stop offset="0%" stop-color="#ff6b78"/><stop offset="52%" stop-color="#dc2626"/><stop offset="100%" stop-color="#5c0a14"/></radialGradient>
+  <radialGradient id="suit" cx="35%" cy="25%" r="78%"><stop offset="0%" stop-color="#3b82f6"/><stop offset="60%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#0b1536"/></radialGradient>
+  <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#94a3b8"/></linearGradient>
+</defs>
+${shadow('#0f0408', 0.4)}
+<ellipse cx="128" cy="184" rx="56" ry="36" fill="url(#suit)"/>
+<path d="M98 154c18 12 42 12 60 0l6 38c-22 14-50 14-72 0Z" fill="url(#mask)"/>
+<ellipse cx="128" cy="116" rx="60" ry="62" fill="url(#mask)"/>
+<path d="M128 54v124M74 96c22 10 86 10 108 0M72 132c24 8 88 8 112 0M86 68l84 96M170 68l-84 96" stroke="#1f0508" stroke-opacity="0.28" stroke-width="2.5"/>
+<path d="M84 110c8-20 34-20 40 2-8 14-28 16-40-2Z" fill="#0f172a"/>
+<path d="M90 110c6-13 24-13 28 2-6 9-19 10-28-2Z" fill="url(#lens)"/>
+<path d="M172 110c-8-20-34-20-40 2 8 14 28 16 40-2Z" fill="#0f172a"/>
+<path d="M166 110c-6-13-24-13-28 2 6 9 19 10 28-2Z" fill="url(#lens)"/>
+<ellipse cx="108" cy="76" rx="22" ry="11" fill="#fff" fill-opacity="0.28" transform="rotate(-24 108 76)"/>
+`);
 
 const pet_batman = svg(`
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#333b4c"/><stop offset="1" stop-color="#090b10"/></linearGradient></defs>
-<path d="M62 185c-8-36 4-67 27-86 11-9 18-19 22-33 4-14 10-22 17-22s13 8 17 22c4 14 11 24 22 33 23 19 35 50 27 86-18 18-41 26-66 26s-48-8-66-26Z" fill="url(#g)" stroke="#050608" stroke-width="9"/>
-<path d="M83 92 68 56l39 17 21-33 20 33 40-17-16 36c-23-9-51-9-69 0Z" fill="#171b24" stroke="#050608" stroke-width="8" stroke-linejoin="round"/>
-<path d="M99 126c17-13 41-13 58 0v26c-17 10-41 10-58 0Z" fill="#202735"/>
-<path d="M108 132h-12l-10 7h22M148 132h12l10 7h-22" fill="#f7c948"/>
-<circle cx="111" cy="139" r="4" fill="#050608"/><circle cx="145" cy="139" r="4" fill="#050608"/>`);
+<defs>
+  <radialGradient id="cowl" cx="38%" cy="26%" r="76%"><stop offset="0%" stop-color="#64748b"/><stop offset="48%" stop-color="#1e293b"/><stop offset="100%" stop-color="#020617"/></radialGradient>
+  <radialGradient id="gold" cx="32%" cy="22%" r="80%"><stop offset="0%" stop-color="#fef08a"/><stop offset="60%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#78350f"/></radialGradient>
+  <radialGradient id="face" cx="40%" cy="30%" r="75%"><stop offset="0%" stop-color="#f8d8c2"/><stop offset="65%" stop-color="#d2a07e"/><stop offset="100%" stop-color="#8b5d3f"/></radialGradient>
+</defs>
+${shadow('#020617', 0.48)}
+<ellipse cx="128" cy="186" rx="60" ry="38" fill="url(#cowl)"/>
+<path d="M96 172c12-10 52-10 64 0l-10 20c-14 6-30 6-44 0Z" fill="url(#gold)"/>
+<path d="M84 96 74 36l34 42h40l34-42-10 60Z" fill="url(#cowl)"/>
+<ellipse cx="128" cy="122" rx="58" ry="54" fill="url(#cowl)"/>
+<path d="M86 130c18 8 66 8 84 0-4 28-20 42-42 42s-38-14-42-42Z" fill="url(#face)"/>
+<path d="M92 112c12-6 26-2 30 8-12 4-24 2-30-8Z" fill="#e2e8f0"/>
+<path d="M164 112c-12-6-26-2-30 8 12 4 24 2 30-8Z" fill="#e2e8f0"/>
+<path d="M114 150c8 5 20 5 28 0" stroke="#5c3621" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="104" cy="84" rx="20" ry="9" fill="#94a3b8" fill-opacity="0.28" transform="rotate(-22 104 84)"/>
+`);
 
 const pet_superman = svg(`
-<path d="M70 190c-10-35 2-68 26-87 10-8 17-18 22-31 4-11 11-17 18-17s14 6 18 17c5 13 12 23 22 31 24 19 36 52 26 87-19 17-42 25-66 25s-47-8-66-25Z" fill="#2876d6" stroke="#14213d" stroke-width="8"/>
-<path d="M91 102c15-11 59-11 74 0l-7 78c-17 8-43 8-60 0Z" fill="#1450a3"/>
-<path d="M99 144h58l-8 38c-14 7-28 7-42 0Z" fill="#d62e3e"/>
-<path d="M128 108 140 121 128 134 116 121Z" fill="#ffd64d" stroke="#6b4a00" stroke-width="3"/>
-<path d="M88 102c-12-12-18-27-15-43 10 8 19 11 30 12M168 102c12-12 18-27 15-43-10 8-19 11-30 12" fill="#e13b46" stroke="#7b1623" stroke-width="7"/>
-<circle cx="112" cy="88" r="5" fill="#f6d0b5"/><circle cx="145" cy="88" r="5" fill="#f6d0b5"/>`);
+<defs>
+  <radialGradient id="suit" cx="38%" cy="28%" r="74%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="52%" stop-color="#1d4ed8"/><stop offset="100%" stop-color="#0b1e59"/></radialGradient>
+  <radialGradient id="cape" cx="35%" cy="25%" r="80%"><stop offset="0%" stop-color="#f87171"/><stop offset="55%" stop-color="#dc2626"/><stop offset="100%" stop-color="#6b0d14"/></radialGradient>
+  <radialGradient id="face" cx="38%" cy="28%" r="74%"><stop offset="0%" stop-color="#fde4d0"/><stop offset="58%" stop-color="#e3a982"/><stop offset="100%" stop-color="#9e623d"/></radialGradient>
+  <radialGradient id="gold" cx="32%" cy="20%" r="80%"><stop offset="0%" stop-color="#fef08a"/><stop offset="65%" stop-color="#eab308"/><stop offset="100%" stop-color="#92400e"/></radialGradient>
+  <radialGradient id="eye-depth" cx="50%" cy="60%" r="60%"><stop offset="0%" stop-color="#1e293b" stop-opacity="0.1"/><stop offset="100%" stop-color="#020617" stop-opacity="0.85"/></radialGradient>
+</defs>
+${shadow('#081533', 0.38)}
+<path d="M58 148c10-20 30-28 70-28s60 8 70 28l10 64c-30 16-130 16-160 0Z" fill="url(#cape)"/>
+<ellipse cx="128" cy="182" rx="56" ry="38" fill="url(#suit)"/>
+<path d="M128 156l24 14-24 28-24-28Z" fill="url(#gold)" stroke="#b91c1c" stroke-width="4"/>
+<ellipse cx="128" cy="110" rx="56" ry="52" fill="url(#face)"/>
+<path d="M72 102c0-36 24-58 56-58s56 22 56 58c-16-18-32-24-48-22-4 14-12 22-18 20 2-8-2-14-10-16-12 2-24 8-36 18Z" fill="#0f172a"/>
+${eye3d(106, 112, '#1e293b', '#ffffff', 9)}
+${eye3d(150, 112, '#1e293b', '#ffffff', 9)}
+<path d="M114 136c9 7 19 7 28 0" stroke="#7c2d12" stroke-width="4.5" stroke-linecap="round"/>
+<ellipse cx="106" cy="72" rx="20" ry="8" fill="#60a5fa" fill-opacity="0.22" transform="rotate(-18 106 72)"/>
+`);
 
 const pet_light = svg(`
-<defs><radialGradient id="g"><stop stop-color="#fff"/><stop offset=".6" stop-color="#dbeafe"/><stop offset="1" stop-color="#60a5fa"/></radialGradient></defs>
-<path d="M128 29c9 24 24 35 48 44-16 8-29 14-37 25 20 1 39 10 57 26-22 1-38 7-52 17 18 7 34 18 46 34-22-4-39 1-55 11-4 18-14 31-25 43-11-12-21-25-25-43-16-10-33-15-55-11 12-16 28-27 46-34-14-10-30-16-52-17 18-16 37-25 57-26-8-11-21-17-37-25 24-9 39-20 48-44z" fill="#f8fbff" stroke="#2563eb" stroke-width="7" stroke-linejoin="round"/>
-<circle cx="128" cy="132" r="45" fill="url(#g)" stroke="#2563eb" stroke-width="5"/>
-<circle cx="112" cy="124" r="4" fill="#2563eb"/><circle cx="144" cy="124" r="4" fill="#2563eb"/>
-<path d="M116 143c7 7 17 7 24 0" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/>
-<path d="M128 133v9" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>`);
+<defs>
+  <radialGradient id="orb" cx="34%" cy="28%" r="74%"><stop offset="0%" stop-color="#ffffff"/><stop offset="48%" stop-color="#bfdbfe"/><stop offset="82%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/></radialGradient>
+  <radialGradient id="wing" cx="40%" cy="25%" r="80%"><stop offset="0%" stop-color="#ffffff"/><stop offset="65%" stop-color="#dbeafe"/><stop offset="100%" stop-color="#60a5fa"/></radialGradient>
+  <radialGradient id="eye-depth" cx="50%" cy="60%" r="60%"><stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.1"/><stop offset="100%" stop-color="#1e3a8a" stop-opacity="0.9"/></radialGradient>
+</defs>
+${shadow('#1e3a8a', 0.28)}
+<path d="M128 118c-34-46-84-54-98-18 22 4 38 14 48 28-24-4-42 6-52 24 22-4 44 2 62 16Z" fill="url(#wing)"/>
+<path d="M128 118c34-46 84-54 98-18-22 4-38 14-48 28 24-4 42 6 52 24-22-4-44 2-62 16Z" fill="url(#wing)"/>
+<circle cx="128" cy="128" r="56" fill="url(#orb)"/>
+<ellipse cx="106" cy="96" rx="24" ry="12" fill="#ffffff" fill-opacity="0.65" transform="rotate(-28 106 96)"/>
+${eye3d(108, 124, '#1d4ed8', '#ffffff', 9.5)}
+${eye3d(148, 124, '#1d4ed8', '#ffffff', 9.5)}
+<path d="M114 148c9 8 19 8 28 0" stroke="#1e40af" stroke-width="5" stroke-linecap="round"/>
+<circle cx="128" cy="54" r="7" fill="#fef08a"/>
+`);
 
-export const themePetImages: Record<string,string> = {
+export const themePetImages: Record<string, string> = {
   hp: pet_hp,
   st: pet_st,
   pirates: pet_pirates,

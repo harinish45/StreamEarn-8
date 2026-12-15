@@ -4,6 +4,7 @@
   cursor: default !important;
   isolation: isolate;
   contain: layout paint style;
+  perspective: 720px;
 }
 
 .theme-pet-layer .theme-pet-interaction {
@@ -22,6 +23,7 @@
   color: inherit;
   appearance: none;
   outline: none;
+  transform-style: preserve-3d;
 }
 
 .theme-pet-layer .theme-pet-interaction:focus-visible {
@@ -43,7 +45,19 @@
   isolation: auto !important;
   background: transparent !important;
   backface-visibility: hidden;
-  transform: translateZ(0);
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  animation: theme-pet-3d-float 5.2s ease-in-out infinite !important;
+  transition: transform 220ms cubic-bezier(.22, .9, .34, 1);
+}
+
+.theme-pet-layer .theme-pet-interaction:hover .theme-pet-image {
+  transform: translate3d(0, -6px, 24px) rotateY(-8deg) scale(1.06);
+}
+
+@keyframes theme-pet-3d-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotateY(-5deg) rotateZ(-1deg); }
+  50% { transform: translate3d(0, -9px, 16px) rotateY(5deg) rotateZ(1deg); }
 }
 
 .theme-pet-layer .theme-pet-glow,

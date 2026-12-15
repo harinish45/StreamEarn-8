@@ -32,7 +32,8 @@ export function sameOrigin(request: NextRequest) {
   }
   const fetchSite = request.headers.get('sec-fetch-site');
   if (fetchSite === 'same-origin' || fetchSite === 'same-site') return true;
-  return Boolean(host);
+  if (fetchSite === 'cross-site') return false;
+  return false;
 }
 
 export function rejectCrossOrigin(request: NextRequest) {

@@ -3,13 +3,23 @@ import { NextRequest, NextResponse } from 'next/server';
 import { rateLimit, rejectCrossOrigin, rejectUnsupportedMethod } from '@/lib/security';
 
 const API_METHODS = ['GET', 'HEAD', 'OPTIONS', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
+const BLOCKED_PROBE_RE = /^\/(?:\.env|\.git|\.svn|\.htaccess|wp-admin|wp-login|wp-content|phpmyadmin|pma|xmlrpc\.php|server-status|actuator)(?:\/|$)/i;
 
 export async function proxy(request: NextRequest) {
   const response = NextResponse.next({ request: { headers: request.headers } });
   const path = request.nextUrl.pathname;
+  if (BLOCKED_PROBE_RE.test(path)) {
+    return security(new NextResponse(null, { status: 404 }), request);
+  }
+
   const isApi = path.startsWith('/api/');
-  const publicPath = path === '/login' || path.startsWith('/_next/') || path === '/favicon.ico' || path === '/api/health';
+  const publicPath = path === '/login' || path.startsWith('/_next/') || path === '/favicon.ico' || path === '/api/health' || path === '/streamearn-wordmark.svg';
   const selfAuthenticated = path === '/api/mcp' || (path === '/api/scheduler' && request.method !== 'GET');
+
+  if (path === '/login' || path === '/mfa') {
+    const limited = rateLimit(request, path === '/mfa' ? 20 : 30);
+    if (limited) return security(limited, request);
+  }
 
   if (isApi && path === '/api/health') {
     const limited = rateLimit(request, 120);
@@ -17,7 +27,7 @@ export async function proxy(request: NextRequest) {
   } else if (isApi) {
     const unsupported = rejectUnsupportedMethod(request, API_METHODS);
     if (unsupported) return security(unsupported, request);
-    const limited = rateLimit(request, request.method === 'GET' ? 180 : 60);
+    const limited = rateLimit(request, request.method === 'GET' ? 180 : 30);
     if (limited) return security(limited, request);
     if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method)) {
       const blocked = rejectCrossOrigin(request);

@@ -2,11 +2,12 @@
 
 import { FormEvent, Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { ArrowLeft, KeyRound, ShieldCheck } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
 function safeNextPath(value: string | null): string {
-  // Only allow a same-origin relative path so this can never become an open redirect.
   if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return '/';
+  if (value === '/mfa' || value.startsWith('/mfa?')) return '/';
   return value;
 }
 
@@ -37,7 +38,6 @@ function MfaChallenge() {
         const verified = data?.all?.find((f) => f.factor_type === 'totp' && f.status === 'verified');
         if (cancelled) return;
         if (!verified) {
-          // Nothing to challenge -- send the user on rather than stranding them here.
           router.replace(safeNextPath(searchParams.get('next')));
           return;
         }
@@ -55,8 +55,8 @@ function MfaChallenge() {
     };
   }, [router, searchParams]);
 
-  async function submit(e: FormEvent) {
-    e.preventDefault();
+  async function verifyCode(nextCode: string) {
+    if (loading || !factorId || nextCode.length !== 6) return;
     setError('');
     setLoading(true);
     try {
@@ -66,9 +66,9 @@ function MfaChallenge() {
       const { error: verifyError } = await supabase.auth.mfa.verify({
         factorId,
         challengeId: challenge.id,
-        code: code.trim(),
+        code: nextCode,
       });
-      if (verifyError) throw new Error('Incorrect code. Please try again.');
+      if (verifyError) throw new Error('Incorrect code. Check your authenticator app and try again.');
       router.replace(safeNextPath(searchParams.get('next')));
       router.refresh();
     } catch (err) {
@@ -77,11 +77,16 @@ function MfaChallenge() {
     }
   }
 
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    await verifyCode(code.trim());
+  }
+
   async function signOut() {
     try {
       await fetch('/api/auth/logout', { method: 'POST' });
     } catch {
-      // Ignore -- the destination login page still gates access on a valid session.
+      // Destination login page still enforces valid session.
     }
     router.replace('/login');
     router.refresh();
@@ -89,40 +94,75 @@ function MfaChallenge() {
 
   if (!ready) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-background px-4">
-        <p className="text-sm text-muted-foreground">Loading…</p>
+      <main className="flex min-h-screen items-center justify-center bg-[#06070c] px-4 text-zinc-300">
+        <div className="flex items-center gap-2.5 text-sm">
+          <ShieldCheck className="h-4 w-4 animate-pulse text-indigo-400" />
+          <span>Checking two-factor verification…</span>
+        </div>
       </main>
     );
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4">
-      <form onSubmit={submit} className="w-full max-w-sm rounded-2xl border bg-card p-6 shadow-sm" noValidate>
-        <h1 className="text-2xl font-semibold tracking-tight">Two-factor verification</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Enter the 6-digit code from your authenticator app.</p>
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#06070c] px-4 py-10 text-zinc-100">
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0">
+        <div
+          className="absolute left-1/2 top-1/2 h-[38rem] w-[38rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-40"
+          style={{ background: 'radial-gradient(circle, rgba(16,185,129,0.28) 0%, rgba(99,102,241,0.18) 45%, transparent 72%)' }}
+        />
+      </div>
+
+      <form
+        onSubmit={submit}
+        noValidate
+        className="relative z-10 w-full max-w-[400px] overflow-hidden rounded-3xl border border-white/[0.12] bg-[#0d1018]/85 p-6 shadow-[0_24px_80px_rgba(0,0,0,0.55)] backdrop-blur-md sm:p-7"
+      >
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-400/70 to-transparent" />
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-emerald-400/30 bg-emerald-500/10 text-emerald-300">
+          <KeyRound className="h-6 w-6" />
+        </div>
+        <h1 className="mt-4 text-center text-2xl font-bold tracking-tight text-white">Two-factor verification</h1>
+        <p className="mt-1.5 text-center text-sm text-zinc-400">
+          Enter the 6-digit code from Google Authenticator or your TOTP app.
+        </p>
+
         <div className="mt-6 space-y-4">
-          <label className="block text-sm font-medium">
-            Code
+          <label className="block text-xs font-medium uppercase tracking-[0.12em] text-zinc-400">
+            Authenticator code
             <input
               value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              onChange={(e) => {
+                const digits = e.target.value.replace(/\D/g, '').slice(0, 6);
+                setCode(digits);
+                if (digits.length === 6) void verifyCode(digits);
+              }}
               inputMode="numeric"
               autoComplete="one-time-code"
-              className="mt-1.5 h-10 w-full rounded-lg border bg-background px-3 text-center text-lg tracking-[0.4em] outline-none focus:ring-2 focus:ring-ring"
+              placeholder="000000"
+              className="mt-1.5 h-12 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3 text-center font-mono text-2xl tracking-[0.42em] text-white outline-none transition placeholder:text-zinc-600 focus:border-emerald-400/70 focus:bg-white/[0.07] focus:ring-2 focus:ring-emerald-500/25"
               maxLength={6}
               autoFocus
               required
               disabled={!factorId}
             />
           </label>
-          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          {error && (
+            <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-200">
+              {error}
+            </div>
+          )}
           <button
             disabled={loading || code.length !== 6 || !factorId}
-            className="h-10 w-full rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-50"
+            className="h-11 w-full rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(16,185,129,0.28)] transition hover:brightness-110 active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {loading ? 'Verifying…' : 'Verify'}
+            {loading ? 'Verifying…' : 'Verify code'}
           </button>
-          <button type="button" onClick={signOut} className="h-9 w-full rounded-lg border text-sm font-medium">
+          <button
+            type="button"
+            onClick={signOut}
+            className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.06]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
             Sign in with a different account
           </button>
         </div>
