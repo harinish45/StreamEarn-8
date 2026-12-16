@@ -66,14 +66,53 @@ const petByTheme: Record<string, Pet> = {
 
 const THEME_CLASSES = new Set(Object.keys(petByTheme));
 
+let cachedFemaleVoice: SpeechSynthesisVoice | null = null;
+
+function pickNaturalFemaleVoice(): SpeechSynthesisVoice | null {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+  if (cachedFemaleVoice) return cachedFemaleVoice;
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices.length) return null;
+
+  const preferred = [
+    /aria.*natural/i,
+    /jenny.*natural/i,
+    /emma.*natural/i,
+    /sonia.*natural/i,
+    /google uk english female/i,
+    /google us english/i,
+    /samantha/i,
+    /victoria/i,
+    /karen/i,
+    /moira/i,
+    /neerja/i,
+    /natural.*female|neural.*female/i,
+    /zira|aria|jenny|ava|allison|susan|heera|veena/i,
+  ];
+
+  for (const pattern of preferred) {
+    const found = voices.find((v) => pattern.test(v.name) && v.lang.toLowerCase().startsWith('en'));
+    if (found) {
+      cachedFemaleVoice = found;
+      return found;
+    }
+  }
+  const fallback = voices.find((v) => v.lang.toLowerCase().startsWith('en-')) || voices[0];
+  cachedFemaleVoice = fallback || null;
+  return cachedFemaleVoice;
+}
+
 function speakLine(text: string, pitch: number, rate: number) {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   try {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.pitch = pitch;
-    utterance.rate = rate;
-    utterance.volume = 0.85;
+    const voice = pickNaturalFemaleVoice();
+    if (voice) utterance.voice = voice;
+    // Sweet, warm natural female tone instead of robotic extremes
+    utterance.pitch = Math.min(1.12, Math.max(0.98, pitch));
+    utterance.rate = Math.min(1.02, Math.max(0.92, rate));
+    utterance.volume = 0.9;
     window.speechSynthesis.speak(utterance);
   } catch {
     // Voice output is optional and safely skipped if blocked by browser policy.
@@ -97,6 +136,15 @@ export function ThemeEffects() {
     const observer = new MutationObserver(read);
     observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
     return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      pickNaturalFemaleVoice();
+      const onVoices = () => { cachedFemaleVoice = null; pickNaturalFemaleVoice(); };
+      window.speechSynthesis.addEventListener('voiceschanged', onVoices);
+      return () => window.speechSynthesis.removeEventListener('voiceschanged', onVoices);
+    }
   }, []);
 
   useEffect(() => () => {
