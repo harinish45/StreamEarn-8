@@ -12,11 +12,6 @@ const Pet3DCompanion = dynamic(
   { ssr: false },
 );
 
-const CharacterAtelierModal = dynamic(
-  () => import('@/components/character-atelier-modal').then((m) => m.CharacterAtelierModal),
-  { ssr: false },
-);
-
 const FALLBACK_IMAGE_BY_CHAR: Record<CharacterId, string> = {
   light: themePetImages.light,
   cipher: themePetImages.dark,
@@ -34,7 +29,6 @@ export function ThemeEffects() {
   const router = useRouter();
   const [themeClass, setThemeClass] = useState<string>('');
   const [bubbleOpen, setBubbleOpen] = useState(false);
-  const [atelierOpen, setAtelierOpen] = useState(false);
   const [thought, setThought] = useState('');
   const [triggerSeq, setTriggerSeq] = useState(0);
   const idxRef = useRef(0);
@@ -109,14 +103,6 @@ export function ThemeEffects() {
             <div className="mt-2.5 flex flex-wrap gap-1 border-t border-border/60 pt-2">
               <button
                 type="button"
-                onClick={() => runCmd(() => setAtelierOpen(true))}
-                className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold text-black transition hover:brightness-110"
-                style={{ background: data.ui.acc }}
-              >
-                Inspect 3D · All 8
-              </button>
-              <button
-                type="button"
                 onClick={() => runCmd(openGlobalSearch)}
                 className="rounded-full border bg-background/80 px-2 py-0.5 text-[10px] font-medium transition hover:border-primary/50 hover:text-primary"
               >
@@ -160,12 +146,6 @@ export function ThemeEffects() {
           />
         </button>
       </div>
-
-      <CharacterAtelierModal
-        open={atelierOpen}
-        initialCharId={charId}
-        onClose={() => setAtelierOpen(false)}
-      />
     </>
   );
 }
