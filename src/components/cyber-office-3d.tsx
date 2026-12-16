@@ -4,6 +4,18 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RotateCcw } from 'lucide-react';
+import { useTheme } from '@/components/theme-provider';
+
+const OFFICE_THEMES: Record<string, { bg: string; wall: string; wood: string; carpet: string; glass: string; hemiSky: string; hemiGround: string; hemiInt: number; sun: string; sunInt: number }> = {
+  Light: { bg: '#dfe6ef', wall: '#eef2f6', wood: '#ffffff', carpet: '#c8d0d8', glass: '#e0f2fe', hemiSky: '#ffffff', hemiGround: '#94a3b8', hemiInt: 0.95, sun: '#fff8ed', sunInt: 2.2 },
+  'Dark Web Series': { bg: '#050b09', wall: '#182124', wood: '#5f6b64', carpet: '#38444a', glass: '#10b981', hemiSky: '#1b3b2d', hemiGround: '#040807', hemiInt: 0.55, sun: '#9fffe0', sunInt: 0.85 },
+  'Harry Potter': { bg: '#160e07', wall: '#544130', wood: '#9e805d', carpet: '#6b5a48', glass: '#ffd9a0', hemiSky: '#ffcf8a', hemiGround: '#2e1d0d', hemiInt: 0.65, sun: '#ffb347', sunInt: 1.35 },
+  'Spider-Man': { bg: '#090e1c', wall: '#232a3b', wood: '#70788c', carpet: '#4a5262', glass: '#3b82f6', hemiSky: '#4b6cff', hemiGround: '#1a0a0e', hemiInt: 0.6, sun: '#93c5fd', sunInt: 1.05 },
+  Batman: { bg: '#06080f', wall: '#1c222d', wood: '#5e6778', carpet: '#38404d', glass: '#facc15', hemiSky: '#334155', hemiGround: '#020408', hemiInt: 0.5, sun: '#e2e8f0', sunInt: 0.9 },
+  'Pirates of the Caribbean': { bg: '#081519', wall: '#463726', wood: '#876d4f', carpet: '#574a3b', glass: '#2dd4bf', hemiSky: '#5eead4', hemiGround: '#1f140a', hemiInt: 0.62, sun: '#ffd9a0', sunInt: 1.25 },
+  Superman: { bg: '#d8ecff', wall: '#edf4fc', wood: '#ffffff', carpet: '#c4d4e6', glass: '#ffffff', hemiSky: '#ffffff', hemiGround: '#93c5fd', hemiInt: 1.0, sun: '#ffffff', sunInt: 2.35 },
+  'Stranger Things': { bg: '#110509', wall: '#2b1b1f', wood: '#66504d', carpet: '#4a3a3d', glass: '#ef4444', hemiSky: '#6b1824', hemiGround: '#070204', hemiInt: 0.52, sun: '#fca5a5', sunInt: 0.85 },
+};
 
 export type CyberStationId =
   | 'blue-curated'
@@ -35,12 +47,18 @@ function makeCanvasTexture(w: number, h: number, fn: (g: CanvasRenderingContext2
 }
 
 export function CyberOffice3D({ activeStation, onSelectStation, stationMeta }: CyberOffice3DProps) {
+  const { theme } = useTheme();
   const mountRef = useRef<HTMLDivElement>(null);
   const onSelectRef = useRef(onSelectStation);
   const activeRef = useRef(activeStation);
+  const themeRef = useRef(theme);
   const controlsRef = useRef<OrbitControls | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const [tooltip, setTooltip] = useState<{ x: number; y: number; title: string; subtitle: string; color: string } | null>(null);
+
+  useEffect(() => {
+    themeRef.current = theme;
+  }, [theme]);
 
   useEffect(() => {
     onSelectRef.current = onSelectStation;
@@ -226,8 +244,8 @@ export function CyberOffice3D({ activeStation, onSelectStation, stationMeta }: C
     controls.update();
     controlsRef.current = controls;
 
-    // Studio Daylight Lighting (fixed, crisp, always clear)
-    scene.add(new THREE.HemisphereLight('#ffffff', '#94a3b8', 0.95));
+    const hemi = new THREE.HemisphereLight('#ffffff', '#94a3b8', 0.95);
+    scene.add(hemi);
     const sun = new THREE.DirectionalLight('#fff8ed', 2.2);
     sun.position.set(-9, 14, -7);
     sun.castShadow = true;
@@ -668,10 +686,33 @@ export function CyberOffice3D({ activeStation, onSelectStation, stationMeta }: C
     window.addEventListener('resize', onResize);
 
     const clock = new THREE.Clock();
+    const targetBg = new THREE.Color();
+    const targetWall = new THREE.Color();
+    const targetWood = new THREE.Color();
+    const targetCarpet = new THREE.Color();
+    const targetGlass = new THREE.Color();
+    const targetHemiSky = new THREE.Color();
+    const targetHemiGround = new THREE.Color();
+    const targetSun = new THREE.Color();
     let rafId = 0;
     const animate = () => {
       rafId = requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
+      const th = OFFICE_THEMES[themeRef.current] || OFFICE_THEMES.Light;
+      const lerpFactor = 1 - Math.exp(-dt * 4);
+      (scene.background as THREE.Color).lerp(targetBg.set(th.bg), lerpFactor);
+      if (scene.fog) (scene.fog as THREE.Fog).color.lerp(targetBg, lerpFactor);
+      M.wall.color.lerp(targetWall.set(th.wall), lerpFactor);
+      M.floorWood.color.lerp(targetWood.set(th.wood), lerpFactor);
+      M.floorGrey.color.lerp(targetCarpet.set(th.carpet), lerpFactor);
+      M.glassWin.emissive.lerp(targetGlass.set(th.glass), lerpFactor);
+      hemi.color.lerp(targetHemiSky.set(th.hemiSky), lerpFactor);
+      hemi.groundColor.lerp(targetHemiGround.set(th.hemiGround), lerpFactor);
+      hemi.intensity += (th.hemiInt - hemi.intensity) * lerpFactor;
+      sun.color.lerp(targetSun.set(th.sun), lerpFactor);
+      sun.intensity += (th.sunInt - sun.intensity) * lerpFactor;
+
       avatarList.forEach((a) => {
         a.head.rotation.y = Math.sin(t * 0.55 + a.phase) * 0.18;
         a.chest.scale.y = 1 + Math.sin(t * 1.8 + a.phase) * 0.014;
