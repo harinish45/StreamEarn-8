@@ -1,35 +1,30 @@
-import { getD1 } from '@/lib/cf/d1';
-import { sha256Hex } from '@/lib/cf/auth';
+import crypto from 'node:crypto';
+import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 
 const TOKEN_PREFIX = 'se_mcp_';
 
-export function generateToken(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
-  let binary = '';
-  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-  return TOKEN_PREFIX + btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+export function generateToken() {
+  return TOKEN_PREFIX + crypto.randomBytes(32).toString('base64url');
 }
 
-export async function hashToken(token: string): Promise<string> {
-  return sha256Hex(token);
+export function hashToken(token: string) {
+  return crypto.createHash('sha256').update(token, 'utf8').digest('hex');
 }
 
-/** Resolves a bearer token to the owning user's id using D1, or null if invalid. */
+/** Resolves a bearer token to the owning user's id, or null if invalid/unknown. Never throws. */
 export async function resolveOwnerFromToken(token: string): Promise<string | null> {
   if (!token || !token.startsWith(TOKEN_PREFIX)) return null;
   try {
-    const db = getD1();
-    const hash = await hashToken(token);
-    const row = await db
-      .prepare('SELECT id, owner_id FROM api_tokens WHERE token_hash = ? LIMIT 1')
-      .bind(hash)
-      .first<{ id: string; owner_id: string }>();
-    if (!row) return null;
-    db.prepare('UPDATE api_tokens SET last_used_at = ? WHERE id = ?')
-      .bind(new Date().toISOString(), row.id)
-      .run()
-      .catch(() => {});
-    return row.owner_id;
+    const sb = createSupabaseAdminClient();
+    const hash = hashToken(token);
+    const { data, error } = await sb.from('api_tokens').select('id,owner_id').eq('token_hash', hash).maybeSingle();
+    if (error || !data) return null;
+    // Best-effort, never blocks the request on failure.
+    sb.from('api_tokens').update({ last_used_at: new Date().toISOString() }).eq('id', data.id).then(
+      () => {},
+      () => {},
+    );
+    return data.owner_id as string;
   } catch {
     return null;
   }

@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
-import { getCurrentSession } from '@/lib/cf/auth';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { integrationConfig, isIntegrationProvider, randomState, redirectUri, stateCookieName, type IntegrationProvider } from '@/lib/integrations';
 
+export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request, context: { params: Promise<{ provider: string }> }) {
@@ -10,8 +11,9 @@ export async function GET(request: Request, context: { params: Promise<{ provide
 
   const provider = rawProvider as IntegrationProvider;
   try {
-    const session = await getCurrentSession();
-    if (!session) return NextResponse.redirect(new URL('/login?next=/settings', request.url));
+    const sb = await createSupabaseServerClient();
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user) return NextResponse.redirect(new URL('/login?next=/settings', request.url));
 
     const config = integrationConfig(provider);
     if (!config.clientId || !config.clientSecret) {
@@ -20,10 +22,9 @@ export async function GET(request: Request, context: { params: Promise<{ provide
 
     const state = randomState();
     const callback = redirectUri(request, provider);
-    const authUrl =
-      provider === 'google'
-        ? new URL('https://accounts.google.com/o/oauth2/v2/auth')
-        : new URL('https://github.com/login/oauth/authorize');
+    const authUrl = provider === 'google'
+      ? new URL('https://accounts.google.com/o/oauth2/v2/auth')
+      : new URL('https://github.com/login/oauth/authorize');
 
     authUrl.searchParams.set('client_id', config.clientId);
     authUrl.searchParams.set('redirect_uri', callback);

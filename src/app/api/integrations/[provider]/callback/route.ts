@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
-import { getCurrentSession } from '@/lib/cf/auth';
-import { getD1, nowIso } from '@/lib/cf/d1';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import {
+  decryptSecret,
   encryptSecret,
   integrationConfig,
   isIntegrationProvider,
@@ -10,6 +11,7 @@ import {
   type IntegrationProvider,
 } from '@/lib/integrations';
 
+export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 async function exchangeGoogle(code: string, request: Request, clientId: string, clientSecret: string) {
@@ -78,12 +80,7 @@ async function exchangeGithub(code: string, request: Request, clientId: string, 
     });
     if (emailResponse.ok) {
       const emails = await emailResponse.json().catch(() => []);
-      if (Array.isArray(emails)) {
-        email =
-          emails.find((item: { primary?: boolean; verified?: boolean; email?: string }) => item?.primary && item?.verified)?.email ||
-          emails.find((item: { verified?: boolean; email?: string }) => item?.verified)?.email ||
-          null;
-      }
+      if (Array.isArray(emails)) email = emails.find((item: any) => item?.primary && item?.verified)?.email || emails.find((item: any) => item?.verified)?.email || null;
     }
   }
 
@@ -94,7 +91,7 @@ async function exchangeGithub(code: string, request: Request, clientId: string, 
     scopes: typeof token.scope === 'string' ? token.scope.split(',').map((x: string) => x.trim()).filter(Boolean) : ['read:user', 'user:email'],
     accountId: typeof profile.id === 'number' ? String(profile.id) : null,
     accountEmail: email,
-    accountName: typeof profile.name === 'string' && profile.name ? profile.name : typeof profile.login === 'string' ? profile.login : null,
+    accountName: typeof profile.name === 'string' && profile.name ? profile.name : (typeof profile.login === 'string' ? profile.login : null),
   };
 }
 
@@ -115,48 +112,32 @@ export async function GET(request: Request, context: { params: Promise<{ provide
 
   try {
     if (!code || !state || !expectedState || state !== expectedState) throw new Error('Invalid OAuth state');
-    const session = await getCurrentSession();
-    if (!session) return clearCookie(NextResponse.redirect(new URL('/login?next=/settings', request.url)));
+    const sb = await createSupabaseServerClient();
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user) return clearCookie(NextResponse.redirect(new URL('/login?next=/settings', request.url)));
 
     const config = integrationConfig(provider);
     if (!config.clientId || !config.clientSecret) throw new Error('Integration is not configured');
 
-    const result =
-      provider === 'google'
-        ? await exchangeGoogle(code, request, config.clientId, config.clientSecret)
-        : await exchangeGithub(code, request, config.clientId, config.clientSecret);
+    const result = provider === 'google'
+      ? await exchangeGoogle(code, request, config.clientId, config.clientSecret)
+      : await exchangeGithub(code, request, config.clientId, config.clientSecret);
 
-    const stamp = nowIso();
-    await getD1()
-      .prepare(
-        `INSERT INTO user_integrations (
-          id, owner_id, provider, provider_account_id, account_email, account_name,
-          access_token_encrypted, refresh_token_encrypted, expires_at, scopes, metadata, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '{}', ?)
-        ON CONFLICT (owner_id, provider) DO UPDATE SET
-          provider_account_id = excluded.provider_account_id,
-          account_email = excluded.account_email,
-          account_name = excluded.account_name,
-          access_token_encrypted = excluded.access_token_encrypted,
-          refresh_token_encrypted = excluded.refresh_token_encrypted,
-          expires_at = excluded.expires_at,
-          scopes = excluded.scopes,
-          updated_at = excluded.updated_at`,
-      )
-      .bind(
-        crypto.randomUUID(),
-        session.userId,
-        provider,
-        result.accountId,
-        result.accountEmail,
-        result.accountName,
-        encryptSecret(result.accessToken),
-        encryptSecret(result.refreshToken),
-        result.expiresAt,
-        JSON.stringify(result.scopes),
-        stamp,
-      )
-      .run();
+    const admin = createSupabaseAdminClient();
+    const { error } = await admin.from('user_integrations').upsert({
+      owner_id: user.id,
+      provider,
+      provider_account_id: result.accountId,
+      account_email: result.accountEmail,
+      account_name: result.accountName,
+      access_token_encrypted: encryptSecret(result.accessToken),
+      refresh_token_encrypted: encryptSecret(result.refreshToken),
+      expires_at: result.expiresAt,
+      scopes: result.scopes,
+      metadata: {},
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'owner_id,provider' });
+    if (error) throw error;
 
     return clearCookie(NextResponse.redirect(new URL(`/settings?integration=${provider}&status=connected`, request.url)));
   } catch (error) {

@@ -3,6 +3,7 @@
 import { FormEvent, Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, KeyRound, ShieldCheck } from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
 
 function safeNextPath(value: string | null): string {
   if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return '/';
@@ -29,26 +30,26 @@ function MfaChallenge() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/auth/mfa', { cache: 'no-store' })
-      .then(async (res) => {
-        if (!res.ok) throw new Error('Unable to load MFA status');
-        return res.json() as Promise<{ enabled?: boolean; factorId?: string | null; aal?: string }>;
-      })
-      .then((data) => {
+    (async () => {
+      try {
+        const supabase = createClient();
+        const { data, error: listError } = await supabase.auth.mfa.listFactors();
+        if (listError) throw listError;
+        const verified = data?.all?.find((f) => f.factor_type === 'totp' && f.status === 'verified');
         if (cancelled) return;
-        if (!data.enabled || !data.factorId || data.aal === 'aal2') {
+        if (!verified) {
           router.replace(safeNextPath(searchParams.get('next')));
           return;
         }
-        setFactorId(data.factorId);
+        setFactorId(verified.id);
         setReady(true);
-      })
-      .catch(() => {
+      } catch {
         if (!cancelled) {
           setError('Unable to load two-factor status. Please try signing in again.');
           setReady(true);
         }
-      });
+      }
+    })();
     return () => {
       cancelled = true;
     };
@@ -59,13 +60,15 @@ function MfaChallenge() {
     setError('');
     setLoading(true);
     try {
-      const res = await fetch('/api/auth/mfa/verify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ factorId, code: nextCode }),
+      const supabase = createClient();
+      const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId });
+      if (challengeError) throw challengeError;
+      const { error: verifyError } = await supabase.auth.mfa.verify({
+        factorId,
+        challengeId: challenge.id,
+        code: nextCode,
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(typeof data?.error === 'string' ? data.error : 'Incorrect code. Please try again.');
+      if (verifyError) throw new Error('Incorrect code. Check your authenticator app and try again.');
       router.replace(safeNextPath(searchParams.get('next')));
       router.refresh();
     } catch (err) {
@@ -82,7 +85,9 @@ function MfaChallenge() {
   async function signOut() {
     try {
       await fetch('/api/auth/logout', { method: 'POST' });
-    } catch {}
+    } catch {
+      // Destination login page still enforces valid session.
+    }
     router.replace('/login');
     router.refresh();
   }

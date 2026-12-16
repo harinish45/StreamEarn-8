@@ -2,16 +2,16 @@ import Link from 'next/link';
 import { ArrowLeft, CircleUserRound, Mail, ShieldCheck } from 'lucide-react';
 import { Header } from '@/components/header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { getCurrentSession } from '@/lib/cf/auth';
-import { getD1 } from '@/lib/cf/d1';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Profile | StreamEarn' };
 
 export default async function ProfilePage() {
-  const session = await getCurrentSession();
+  const supabase = await createSupabaseServerClient();
+  const { data: { user } } = await supabase.auth.getUser();
 
-  if (!session) {
+  if (!user) {
     return (
       <>
         <Header />
@@ -28,17 +28,9 @@ export default async function ProfilePage() {
     );
   }
 
-  const userRow = await getD1()
-    .prepare('SELECT email, full_name, created_at FROM users WHERE id = ? LIMIT 1')
-    .bind(session.userId)
-    .first<{ email: string; full_name: string; created_at: string }>()
-    .catch(() => null);
-
-  const email = userRow?.email ?? session.email ?? 'No email available';
-  const displayName = userRow?.full_name || session.fullName || email.split('@')[0];
-  const createdAt = userRow?.created_at
-    ? new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium' }).format(new Date(userRow.created_at))
-    : '—';
+  const email = user.email ?? 'No email available';
+  const displayName = user.user_metadata?.full_name || user.user_metadata?.name || email.split('@')[0];
+  const createdAt = user.created_at ? new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium' }).format(new Date(user.created_at)) : '—';
 
   return (
     <>
@@ -74,7 +66,7 @@ export default async function ProfilePage() {
               </div>
               <div className="flex items-center gap-3 rounded-xl border bg-background/40 p-4">
                 <ShieldCheck className="h-5 w-5 text-emerald-400" />
-                <div><div className="text-xs uppercase tracking-widest text-muted-foreground">Authentication</div><div className="mt-1 text-sm font-medium">Cloudflare D1 Auth + TOTP MFA ({session.aal.toUpperCase()})</div></div>
+                <div><div className="text-xs uppercase tracking-widest text-muted-foreground">Authentication</div><div className="mt-1 text-sm font-medium">Supabase Auth</div></div>
               </div>
               <div className="rounded-xl border bg-background/40 p-4">
                 <div className="text-xs uppercase tracking-widest text-muted-foreground">Account created</div>
