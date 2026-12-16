@@ -2,16 +2,15 @@ import Link from 'next/link';
 import { Bell, CheckCircle2, ArrowLeft } from 'lucide-react';
 import { Header } from '@/components/header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { getCurrentSession } from '@/lib/cf/auth';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Notifications | StreamEarn' };
 
 export default async function NotificationsPage() {
-  const supabase = await createSupabaseServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const session = await getCurrentSession();
 
-  if (!user) {
+  if (!session) {
     return (
       <>
         <Header />

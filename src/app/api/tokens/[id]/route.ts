@@ -1,10 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { createSupabaseAdminClient } from '@/lib/supabase/admin';
-import { rejectCrossOrigin } from '@/lib/security';
-import { safeId } from '@/lib/security';
+import { getCurrentSession } from '@/lib/cf/auth';
+import { getD1 } from '@/lib/cf/d1';
+import { rejectCrossOrigin, safeId } from '@/lib/security';
 
-export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -13,13 +11,10 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   const { id: rawId } = await params;
   const id = safeId(rawId);
   if (!id) return NextResponse.json({ error: 'Invalid token id.' }, { status: 400, headers: { 'Cache-Control': 'no-store' } });
-  const sb = await createSupabaseServerClient();
-  const { data: { user } } = await sb.auth.getUser();
-  if (!user) return NextResponse.json({ error: 'Authentication required' }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
+  const session = await getCurrentSession();
+  if (!session) return NextResponse.json({ error: 'Authentication required' }, { status: 401, headers: { 'Cache-Control': 'no-store' } });
   try {
-    const admin = createSupabaseAdminClient();
-    const { error } = await admin.from('api_tokens').delete().eq('id', id).eq('owner_id', user.id);
-    if (error) throw error;
+    await getD1().prepare('DELETE FROM api_tokens WHERE id = ? AND owner_id = ?').bind(id, session.userId).run();
     return NextResponse.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     console.error('[tokens] revoke failed', error);

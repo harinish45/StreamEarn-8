@@ -17,8 +17,7 @@ export default defineConfig({
     env: {
       ASSETS: bindings.assets(),
       VINEXT_KV_CACHE: bindings.kv(),
-      NEXT_PUBLIC_SUPABASE_URL: bindings.text("https://palwdmhniyhyftssbmtu.supabase.co"),
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: bindings.text("sb_publishable_yJJ179rSd7vAdbsUf_hZyQ_uCRS41Ht"),
+      DB: bindings.d1({ name: "streamearn8-db" }),
     },
   }),
 });

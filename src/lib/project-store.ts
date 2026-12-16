@@ -1,97 +1,211 @@
-import { createSupabaseAdminClient } from '@/lib/supabase/admin';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { requireSession } from '@/lib/cf/auth';
+import { getD1, nowIso, parseJsonArray } from '@/lib/cf/d1';
 
 export type ProjectStatus = 'idea' | 'planning' | 'in-progress' | 'blocked' | 'testing' | 'completed' | 'archived';
 export type ProjectPriority = 'P0' | 'P1' | 'P2' | 'P3';
-export type Project = { id:string; name:string; description:string; people:string[]; organization:string; role:string; priority:ProjectPriority; status:ProjectStatus; progress:number; startDate?:string; targetDate?:string; phase:string; techStack:string[]; repository?:string; liveUrl?:string; nextAction:string; blockers:string[]; notes:string[]; createdAt:string; updatedAt:string; archivedAt?:string };
-export type Idea = { id:string; name:string; description:string; created_at:string; updated_at:string };
+export type Project = {
+  id: string;
+  name: string;
+  description: string;
+  people: string[];
+  organization: string;
+  role: string;
+  priority: ProjectPriority;
+  status: ProjectStatus;
+  progress: number;
+  startDate?: string;
+  targetDate?: string;
+  phase: string;
+  techStack: string[];
+  repository?: string;
+  liveUrl?: string;
+  nextAction: string;
+  blockers: string[];
+  notes: string[];
+  createdAt: string;
+  updatedAt: string;
+  archivedAt?: string;
+};
+export type Idea = { id: string; name: string; description: string; created_at: string; updated_at: string };
 
-async function getSessionClient(){
-  const sb=await createSupabaseServerClient();
-  const {data,error}=await sb.auth.getClaims();
-  let userId=typeof data?.claims?.sub==='string'?data.claims.sub:'';
-  if(error||!userId){
-    const fallback=await sb.auth.getUser();
-    userId=fallback.data.user?.id||'';
+function fromRow(r: Record<string, unknown>, people: string[] = []): Project {
+  return {
+    id: String(r.id),
+    name: String(r.name || ''),
+    description: String(r.description || ''),
+    people,
+    organization: String(r.organization || ''),
+    role: String(r.role || ''),
+    priority: (r.priority as ProjectPriority) || 'P2',
+    status: (r.status as ProjectStatus) || 'planning',
+    progress: Number(r.progress || 0),
+    startDate: typeof r.start_date === 'string' && r.start_date ? r.start_date : undefined,
+    targetDate: typeof r.target_date === 'string' && r.target_date ? r.target_date : undefined,
+    phase: String(r.phase || ''),
+    techStack: parseJsonArray<string>(r.tech_stack),
+    repository: typeof r.repository === 'string' && r.repository ? r.repository : undefined,
+    liveUrl: typeof r.live_url === 'string' && r.live_url ? r.live_url : undefined,
+    nextAction: String(r.next_action || ''),
+    blockers: parseJsonArray<string>(r.blockers),
+    notes: parseJsonArray<string>(r.notes),
+    createdAt: String(r.created_at || ''),
+    updatedAt: String(r.updated_at || ''),
+    archivedAt: typeof r.archived_at === 'string' && r.archived_at ? r.archived_at : undefined,
+  };
+}
+
+export async function listProjects(): Promise<Project[]> {
+  const { userId } = await requireSession();
+  const db = getD1();
+  const { results } = await db
+    .prepare(
+      `SELECT id, name, description, organization, role, priority, status, progress,
+              start_date, target_date, phase, tech_stack, repository, live_url,
+              next_action, blockers, notes, created_at, updated_at, archived_at
+       FROM projects
+       WHERE owner_id = ?
+       ORDER BY updated_at DESC`,
+    )
+    .bind(userId)
+    .all<Record<string, unknown>>();
+  return (results || []).map((r) => fromRow(r, []));
+}
+
+export async function addProject(p: Project): Promise<Project> {
+  const { userId } = await requireSession();
+  const db = getD1();
+  await db
+    .prepare(
+      `INSERT INTO projects (
+        id, owner_id, name, description, organization, role, priority, status, progress,
+        start_date, target_date, phase, tech_stack, repository, live_url,
+        next_action, blockers, notes, created_at, updated_at, archived_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .bind(
+      p.id,
+      userId,
+      p.name,
+      p.description,
+      p.organization,
+      p.role,
+      p.priority,
+      p.status,
+      p.progress,
+      p.startDate || null,
+      p.targetDate || null,
+      p.phase,
+      JSON.stringify(p.techStack || []),
+      p.repository || '',
+      p.liveUrl || '',
+      p.nextAction,
+      JSON.stringify(p.blockers || []),
+      JSON.stringify(p.notes || []),
+      p.createdAt,
+      p.updatedAt,
+      p.archivedAt || null,
+    )
+    .run();
+
+  const people = (p.people || []).map((name) => name.trim()).filter(Boolean).slice(0, 20);
+  for (const name of people) {
+    await db
+      .prepare('INSERT INTO project_people (id, project_id, owner_id, name) VALUES (?, ?, ?, ?)')
+      .bind(crypto.randomUUID(), p.id, userId, name)
+      .run();
   }
-  if(!userId) throw new Error('Unauthorized');
-  return {sb,userId};
+  const row = await db
+    .prepare('SELECT * FROM projects WHERE id = ? AND owner_id = ? LIMIT 1')
+    .bind(p.id, userId)
+    .first<Record<string, unknown>>();
+  return fromRow(row || (p as unknown as Record<string, unknown>), people);
 }
 
-function fromRow(r:any,people:string[]=[]):Project{return {id:r.id,name:r.name,description:r.description||'',people,organization:r.organization||'',role:r.role||'',priority:r.priority,status:r.status,progress:Number(r.progress||0),startDate:r.start_date||undefined,targetDate:r.target_date||undefined,phase:r.phase||'',techStack:Array.isArray(r.tech_stack)?r.tech_stack:[],repository:r.repository||undefined,liveUrl:r.live_url||undefined,nextAction:r.next_action||'',blockers:Array.isArray(r.blockers)?r.blockers:[],notes:Array.isArray(r.notes)?r.notes:[],createdAt:r.created_at,updatedAt:r.updated_at,archivedAt:r.archived_at||undefined};}
-function directRow(p:Project,userId:string){return {id:p.id,owner_id:userId,name:p.name,description:p.description,organization:p.organization,role:p.role,priority:p.priority,status:p.status,progress:p.progress,start_date:p.startDate||null,target_date:p.targetDate||null,phase:p.phase,tech_stack:p.techStack,repository:p.repository||'',live_url:p.liveUrl||'',next_action:p.nextAction,blockers:p.blockers,notes:p.notes,created_at:p.createdAt,updated_at:p.updatedAt,archived_at:p.archivedAt||null};}
+export async function updateProject(id: string, patch: Record<string, unknown>): Promise<Project> {
+  const { userId } = await requireSession();
+  const db = getD1();
+  const keyMap: Record<string, string> = {
+    name: 'name',
+    description: 'description',
+    organization: 'organization',
+    role: 'role',
+    priority: 'priority',
+    status: 'status',
+    progress: 'progress',
+    startDate: 'start_date',
+    targetDate: 'target_date',
+    phase: 'phase',
+    techStack: 'tech_stack',
+    repository: 'repository',
+    liveUrl: 'live_url',
+    nextAction: 'next_action',
+    blockers: 'blockers',
+    notes: 'notes',
+    archivedAt: 'archived_at',
+  };
+  const jsonCols = new Set(['tech_stack', 'blockers', 'notes']);
+  const sets: string[] = ['updated_at = ?'];
+  const values: unknown[] = [nowIso()];
 
-export async function listProjects(){
-  const {sb,userId}=await getSessionClient();
-  // Authentication is established from the SSR session first. If the server
-  // secret is configured, use it only for the owner-scoped read to avoid JWT
-  // clock-skew failures at PostgREST; otherwise retain the authenticated RLS path.
-  const serverKey=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const db=serverKey?createSupabaseAdminClient():sb;
-  const {data,error}=await db.from('projects').select(
-    'id,name,description,organization,role,priority,status,progress,start_date,target_date,phase,tech_stack,repository,live_url,next_action,blockers,notes,created_at,updated_at,archived_at'
-  ).eq('owner_id',userId).order('updated_at',{ascending:false});
-  if(error) {
-    console.error('[projects] list failed',error);
-    throw new Error('Unable to load projects.');
+  for (const [k, v] of Object.entries(patch)) {
+    const col = keyMap[k];
+    if (!col || v === undefined) continue;
+    sets.push(`${col} = ?`);
+    values.push(jsonCols.has(col) ? JSON.stringify(Array.isArray(v) ? v : []) : v);
   }
-  return (data||[]).map((r:any)=>fromRow(r,[]));
+  values.push(id, userId);
+
+  await db
+    .prepare(`UPDATE projects SET ${sets.join(', ')} WHERE id = ? AND owner_id = ?`)
+    .bind(...values)
+    .run();
+
+  const row = await db
+    .prepare('SELECT * FROM projects WHERE id = ? AND owner_id = ? LIMIT 1')
+    .bind(id, userId)
+    .first<Record<string, unknown>>();
+  if (!row) throw new Error('Unable to update project.');
+
+  const { results: peopleRows } = await db
+    .prepare('SELECT name FROM project_people WHERE project_id = ? AND owner_id = ? ORDER BY created_at ASC')
+    .bind(id, userId)
+    .all<{ name: string }>();
+  const people = (peopleRows || []).map((x) => x.name).filter((x) => typeof x === 'string' && x.trim());
+  return fromRow(row, people);
 }
 
-export async function addProject(p:Project){
-  const {sb,userId}=await getSessionClient();
-  const {data,error}=await sb.from('projects').insert(directRow(p,userId)).select('*').single();
-  if(error) throw new Error('Project could not be saved.');
-  const people=(p.people||[]).map(name=>name.trim()).filter(Boolean).slice(0,20);
-  if(people.length){
-    const peopleResult=await sb.from('project_people').insert(people.map(name=>({project_id:p.id,owner_id:userId,name}))).select('name');
-    if(peopleResult.error){console.error('[projects] people metadata save failed',peopleResult.error);throw new Error('Project collaborators could not be saved.');}
-  }
-  return fromRow(data,people);
+export async function archiveProject(id: string): Promise<void> {
+  const { userId } = await requireSession();
+  const db = getD1();
+  const stamp = nowIso();
+  await db
+    .prepare(`UPDATE projects SET status = 'archived', archived_at = ?, updated_at = ? WHERE id = ? AND owner_id = ?`)
+    .bind(stamp, stamp, id, userId)
+    .run();
 }
 
-export async function updateProject(id:string,patch:Record<string,unknown>){
-  const {sb,userId}=await getSessionClient();
-  const mapped:Record<string,unknown>={updated_at:new Date().toISOString()};
-  const keys:Record<string,string>={startDate:'start_date',targetDate:'target_date',techStack:'tech_stack',liveUrl:'live_url',nextAction:'next_action',archivedAt:'archived_at'};
-  for(const [key,value] of Object.entries(patch)) mapped[keys[key]||key]=value;
-  const {data,error}=await sb.from('projects').update(mapped).eq('id',id).eq('owner_id',userId).select('*').single();
-  if(error) throw new Error('Unable to update project.');
-  const peopleResult=await sb.from('project_people').select('name').eq('project_id',id).eq('owner_id',userId).order('created_at',{ascending:true});
-  if(peopleResult.error) throw new Error('Unable to load project collaborators.');
-  const people=(peopleResult.data||[]).map((x:any)=>x.name).filter((x:any)=>typeof x==='string'&&x.trim());
-  return fromRow(data,people);
+export async function deleteProject(id: string): Promise<void> {
+  await archiveProject(id);
 }
 
-export async function archiveProject(id:string){
-  const {sb,userId}=await getSessionClient();
-  const stamp=new Date().toISOString();
-  const {error}=await sb.from('projects').update({status:'archived',archived_at:stamp,updated_at:stamp}).eq('id',id).eq('owner_id',userId);
-  if(error) throw new Error('Unable to archive project.');
+export async function listIdeas(): Promise<Idea[]> {
+  const { userId } = await requireSession();
+  const db = getD1();
+  const { results } = await db
+    .prepare('SELECT id, name, description, created_at, updated_at FROM project_ideas WHERE owner_id = ? ORDER BY updated_at DESC')
+    .bind(userId)
+    .all<Idea>();
+  return results || [];
 }
 
-export async function deleteProject(id:string){
-  const {sb,userId}=await getSessionClient();
-  const stamp=new Date().toISOString();
-  const {error}=await sb.from('projects').update({status:'archived',archived_at:stamp,updated_at:stamp}).eq('id',id).eq('owner_id',userId);
-  if(error) throw new Error('Unable to archive project.');
-}
-
-export async function listIdeas():Promise<Idea[]>{
-  const {sb,userId}=await getSessionClient();
-  const serverKey=process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const db=serverKey?createSupabaseAdminClient():sb;
-  const {data,error}=await db.from('project_ideas').select('id,name,description,created_at,updated_at').eq('owner_id',userId).order('updated_at',{ascending:false});
-  if(error) {
-    console.error('[project-ideas] list failed',error);
-    throw new Error('Unable to load project ideas.');
-  }
-  return (data||[]) as Idea[];
-}
-
-export async function addIdea(name:string,description:string):Promise<Idea>{
-  const {sb,userId}=await getSessionClient();
-  const {data,error}=await sb.from('project_ideas').insert({owner_id:userId,name,description}).select('id,name,description,created_at,updated_at').single();
-  if(error) throw new Error('Unable to save project idea.');
-  return data as Idea;
+export async function addIdea(name: string, description: string): Promise<Idea> {
+  const { userId } = await requireSession();
+  const db = getD1();
+  const id = crypto.randomUUID();
+  const stamp = nowIso();
+  await db
+    .prepare('INSERT INTO project_ideas (id, owner_id, name, description, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(id, userId, name, description, stamp, stamp)
+    .run();
+  return { id, name, description, created_at: stamp, updated_at: stamp };
 }
