@@ -702,7 +702,7 @@ export function CyberOffice3D({ activeStation, onSelectStation, stationMeta }: C
   }, [stationMeta]);
 
   return (
-    <div className="relative h-[460px] w-full overflow-hidden rounded-xl border bg-[#dfe6ef] sm:h-[560px]">
+    <div className="relative h-[400px] w-full overflow-hidden rounded-xl border bg-[#dfe6ef] lg:h-full lg:min-h-0">
       <div ref={mountRef} className="h-full w-full" />
 
       {tooltip && (

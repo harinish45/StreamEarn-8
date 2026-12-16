@@ -9,6 +9,7 @@ import {
   FolderGit2,
   Github,
   Lightbulb,
+  Lock,
   Plus,
   RefreshCw,
   Search,
@@ -39,6 +40,7 @@ type Project = {
   createdAt?: string;
   source?: 'db' | 'github';
   language?: string;
+  isPrivate?: boolean;
 };
 
 type Form = {
@@ -59,7 +61,7 @@ type Form = {
 };
 
 type Idea = { id: string; name: string; description: string; created_at?: string; updated_at?: string };
-type GitHubRepo = { id: string; name: string; url: string; description: string; updatedAt: string; language: string };
+type GitHubRepo = { id: string; name: string; url: string; description: string; updatedAt: string; language: string; isPrivate?: boolean };
 
 const blank: Form = {
   name: '',
@@ -511,6 +513,7 @@ export default function ProjectCommandCenterStable({ initialProjects = [] }: { i
         language: r.language || '',
         updatedAt: r.updatedAt,
         source: 'github',
+        isPrivate: Boolean(r.isPrivate),
         organization: 'GitHub · harinish45',
       });
     }
@@ -873,7 +876,12 @@ export default function ProjectCommandCenterStable({ initialProjects = [] }: { i
                               {p.language}
                             </span>
                           )}
-                          {p.source === 'github' && (
+                          {p.isPrivate && (
+                            <span className="inline-flex items-center gap-1 rounded-md border border-amber-400/35 bg-amber-400/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-300">
+                              <Lock className="h-2.5 w-2.5" /> Private
+                            </span>
+                          )}
+                          {p.source === 'github' && !p.isPrivate && (
                             <span className="inline-flex items-center gap-1 rounded-md border border-primary/25 bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
                               <Sparkles className="h-2.5 w-2.5" /> GitHub
                             </span>

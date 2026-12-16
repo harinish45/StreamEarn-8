@@ -231,9 +231,9 @@ export default function CybersecurityPage() {
   return (
     <>
       <Header showSidebarTrigger />
-      <main className="mx-auto w-full max-w-[1440px] space-y-4 overflow-x-hidden px-3 pb-16 pt-3 sm:px-5 lg:px-6">
+      <main className="mx-auto flex w-full max-w-[1440px] flex-col gap-3 overflow-x-hidden px-3 pb-4 pt-3 sm:px-5 lg:h-[calc(100dvh-64px)] lg:overflow-hidden lg:px-6">
         {/* Compact Header */}
-        <section className="rounded-2xl border bg-card p-4 sm:p-5">
+        <section className="shrink-0 rounded-2xl border bg-card px-4 py-3">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div>
               <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
@@ -270,10 +270,10 @@ export default function CybersecurityPage() {
         </section>
 
         {view === 'office' ? (
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(340px,1fr)]">
+          <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[minmax(0,1.6fr)_minmax(320px,1fr)]">
             {/* Photoreal-inspired 3D Architectural Floorplan matching the exact 4-room blueprint */}
-            <section className="overflow-hidden rounded-2xl border bg-[#0e1422] p-3 shadow-xl sm:p-5">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
+            <section className="flex min-h-0 flex-col overflow-hidden rounded-2xl border bg-[#0e1422] p-3 shadow-xl">
+              <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
                 <div className="flex items-center gap-3">
                   <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-sky-400" />New Curated</span>
                   <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-amber-400" />Classic Archive</span>
@@ -281,14 +281,16 @@ export default function CybersecurityPage() {
                 <span className="text-slate-400">Tap any glowing workstation</span>
               </div>
 
-              <CyberOffice3D
-                activeStation={activeStation}
-                onSelectStation={selectStation}
-                stationMeta={stationMeta}
-              />
+              <div className="min-h-0 flex-1">
+                <CyberOffice3D
+                  activeStation={activeStation}
+                  onSelectStation={selectStation}
+                  stationMeta={stationMeta}
+                />
+              </div>
 
               {/* Quick Station Selector Pills */}
-              <div className="mt-3 flex flex-wrap gap-1.5">
+              <div className="mt-2 flex shrink-0 flex-wrap gap-1.5">
                 {stations.filter(isVisible).map((s) => (
                   <button
                     key={s.id}
@@ -309,7 +311,7 @@ export default function CybersecurityPage() {
             </section>
 
             {/* Right Station Inspector Panel (Desktop always visible) */}
-            <aside className="hidden flex-col rounded-2xl border bg-card lg:flex">
+            <aside className="hidden min-h-0 flex-col overflow-hidden rounded-2xl border bg-card lg:flex">
               <div className="border-b p-4">
                 <div className="flex items-center justify-between gap-2">
                   <Badge variant={selectedStation.collection === 'curated' ? 'default' : 'secondary'} className="text-[10px]">
@@ -327,7 +329,7 @@ export default function CybersecurityPage() {
                   </div>
                 </div>
               </div>
-              <div className="max-h-[520px] flex-1 space-y-2 overflow-y-auto p-3">
+              <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3">
                 {selectedItems.map((item) => (
                   <a
                     key={item.title}

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { PRIVATE_GITHUB_REPOS } from '@/lib/github-private-repos';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,7 +37,7 @@ export async function GET() {
       cache: 'no-store',
     });
     if (!response.ok) throw new Error(`GitHub returned ${response.status}`);
-    const repos = ((await response.json()) as GitHubRepo[]).map((repo) => ({
+    const liveRepos = ((await response.json()) as GitHubRepo[]).map((repo) => ({
       id: String(repo.id),
       name: repo.name,
       url: repo.html_url,
@@ -47,7 +48,15 @@ export async function GET() {
       isArchived: repo.archived,
       isFork: repo.fork,
     }));
-    return NextResponse.json(repos, {
+
+    const seen = new Set(liveRepos.map((r) => r.name.toLowerCase()));
+    const combined = token
+      ? liveRepos
+      : [...liveRepos, ...PRIVATE_GITHUB_REPOS.filter((r) => !seen.has(r.name.toLowerCase()))];
+
+    combined.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+
+    return NextResponse.json(combined, {
       headers: { 'Cache-Control': 'private, max-age=30, stale-while-revalidate=60' },
     });
   } catch {
