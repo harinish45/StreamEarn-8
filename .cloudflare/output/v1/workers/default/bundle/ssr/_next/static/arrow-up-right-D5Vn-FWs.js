@@ -1,2 +1,0 @@
-import{t as e}from"./createLucideIcon-Bb_vl5Xv.js";var t=e(`ArrowUpRight`,[[`path`,{d:`M7 7h10v10`,key:`1tivn9`}],[`path`,{d:`M7 17 17 7`,key:`1vkiza`}]]);export{t};
-//# sourceMappingURL=arrow-up-right-D5Vn-FWs.js.map

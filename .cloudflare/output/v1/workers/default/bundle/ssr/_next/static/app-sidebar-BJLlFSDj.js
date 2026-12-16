@@ -1,2 +1,0 @@
-import{t as e}from"./unified-sidebar-CDARqRoI.js";import{t}from"./jsx-runtime-BRac7Rro.js";var n=t();function r({categories:t}){return(0,n.jsx)(e,{})}export{r as AppSidebar};
-//# sourceMappingURL=app-sidebar-BJLlFSDj.js.map

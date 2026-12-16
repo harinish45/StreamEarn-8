@@ -1,2 +1,0 @@
-var e=new Map([[`TRACE`,`VINEXT-FORBIDDEN-TRACE`],[`TRACK`,`VINEXT-FORBIDDEN-TRACK`],[`CONNECT`,`VINEXT-FORBIDDEN-CONNECT`]]),t=new Map([...e].map(([e,t])=>[t,e]));function n(n){let r=n?.toUpperCase();return r===void 0?!1:e.has(r)||t.has(r)}function r(e){return t.has(e)}function i(e){return t.get(e)??e}export{n,r,i as t};
-//# sourceMappingURL=fetch-forbidden-method-C1GdrR3W.js.map

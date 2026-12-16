@@ -1,2 +1,0 @@
-import{r as e}from"./navigation-BJIp_pCo.js";import{a as t,l as n}from"./sidebar-DL5O8P-6.js";import{t as r}from"./unified-sidebar-CDARqRoI.js";import{t as i}from"./jsx-runtime-BRac7Rro.js";var a=i(),o=[`/login`,`/mfa`],s=[`/planner`];function c(e,t){return e===t||t!==`/`&&e.startsWith(`${t}/`)}function l({children:i}){let l=e(),u=o.some(e=>c(l,e)),d=s.some(e=>c(l,e));return u||d?(0,a.jsx)(a.Fragment,{children:i}):(0,a.jsxs)(n,{children:[(0,a.jsx)(r,{}),(0,a.jsx)(t,{className:`min-w-0`,children:i})]})}export{l as AppShell};
-//# sourceMappingURL=app-shell-Db6tbogq.js.map

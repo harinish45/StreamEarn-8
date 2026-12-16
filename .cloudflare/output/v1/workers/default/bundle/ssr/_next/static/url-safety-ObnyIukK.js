@@ -1,2 +1,0 @@
-var e=`[\\r\\n\\t]*`;function t(t){let n=t.split(``).join(e);return RegExp(`^[\\u0000-\\u001F \\u200B\\uFEFF]*${n}${e}:`,`i`)}var n=[t(`javascript`),t(`data`),t(`vbscript`)],r=`Next.js has blocked a javascript: URL as a security precaution.`;function i(e){let t=``+e;return n.some(e=>e.test(t))}function a(){console.error(r)}function o(e,t=Error){if(i(e))throw a(),new t(r)}export{i as n,a as r,o as t};
-//# sourceMappingURL=url-safety-ObnyIukK.js.map

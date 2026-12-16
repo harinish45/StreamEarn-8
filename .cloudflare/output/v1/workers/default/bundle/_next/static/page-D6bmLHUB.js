@@ -1,2 +1,0 @@
-import{t as e}from"./server-C6pYV2u-.js";import{t}from"./framework~index~file-based-metadata~page~page~page~page~page~layout~page~page~layout~page~p~f7q1qbul-CDIRsw8X.js";var n=e(()=>{throw Error(`Unexpectedly client reference export 'PlannerCloud' is called on server`)},`415f7b58f0af`,`PlannerCloud`),r=t(),i=`force-dynamic`;function a(){return(0,r.jsx)(n,{})}export{a as default,i as dynamic};
-//# sourceMappingURL=page-D6bmLHUB.js.map

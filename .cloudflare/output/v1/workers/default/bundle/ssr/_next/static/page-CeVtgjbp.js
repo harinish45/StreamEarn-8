@@ -1,2 +1,0 @@
-import{t as e}from"./planner-sticky-workspace-CMoxMTWt.js";import{t}from"./jsx-runtime-BRac7Rro.js";var n=t();function r(){return(0,n.jsx)(e,{})}export{r as default};
-//# sourceMappingURL=page-CeVtgjbp.js.map

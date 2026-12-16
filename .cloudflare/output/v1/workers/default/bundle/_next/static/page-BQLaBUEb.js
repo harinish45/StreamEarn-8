@@ -1,2 +1,0 @@
-import{t as e}from"./server-C6pYV2u-.js";import{t}from"./framework~index~file-based-metadata~page~page~page~page~page~layout~page~page~layout~page~p~f7q1qbul-CDIRsw8X.js";var n=e(()=>{throw Error(`Unexpectedly client reference export 'OpportunityTypePage' is called on server`)},`6adc3cb85f61`,`OpportunityTypePage`),r=t();function i(){return(0,r.jsx)(n,{kind:`Program`})}export{i as default};
-//# sourceMappingURL=page-BQLaBUEb.js.map

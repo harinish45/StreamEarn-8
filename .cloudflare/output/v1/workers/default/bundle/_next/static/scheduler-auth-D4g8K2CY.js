@@ -1,2 +1,0 @@
-import e from"node:crypto";function t(t){let n=process.env.SCHEDULER_CRON_SECRET||``,r=t.headers.get(`x-scheduler-secret`)||``;if(!n||!r)return!1;let i=Buffer.from(n,`utf8`),a=Buffer.from(r,`utf8`);return i.length===a.length&&e.timingSafeEqual(a,i)}export{t};
-//# sourceMappingURL=scheduler-auth-D4g8K2CY.js.map
