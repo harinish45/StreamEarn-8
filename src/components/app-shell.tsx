@@ -22,7 +22,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
       <UnifiedSidebar />
-      <SidebarInset className="min-w-0">{children}</SidebarInset>
+      <SidebarInset className="min-w-0 max-w-full overflow-x-hidden">{children}</SidebarInset>
     </SidebarProvider>
   );
 }

@@ -33,7 +33,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" suppressHydrationWarning>
       <head><link rel="stylesheet" href="/project-command-center.css" /><script dangerouslySetInnerHTML={{__html:POINTER_REPAIR_SCRIPT}} /></head>
-      <body className={`${inter.variable} ${playfair.variable} ${courier.variable} ${orbitron.variable} font-sans antialiased`}>
+      <body className={`${inter.variable} ${playfair.variable} ${courier.variable} ${orbitron.variable} font-sans antialiased overflow-x-hidden`}>
         <ThemeProvider storageKey="theme" defaultTheme="Batman">
           <ThemeEffects />
           <GlobalCommandPalette />

@@ -19,8 +19,8 @@ interface CyberOffice3DProps {
   stationMeta: Record<CyberStationId, { label: string; shortLabel: string; color: string; count: number; collection: 'curated' | 'classic' }>;
 }
 
-const DEFAULT_CAM_POS = new THREE.Vector3(11.5, 9.2, 12.2);
-const DEFAULT_TARGET = new THREE.Vector3(0, 0.8, 0);
+const DEFAULT_CAM_POS = new THREE.Vector3(10.2, 14.2, 10.6);
+const DEFAULT_TARGET = new THREE.Vector3(0, 0.35, 0);
 
 function makeCanvasTexture(w: number, h: number, fn: (g: CanvasRenderingContext2D, width: number, height: number) => void) {
   const c = document.createElement('canvas');
@@ -322,7 +322,7 @@ export function CyberOffice3D({ activeStation, onSelectStation, stationMeta }: C
       return m;
     };
 
-    const WH = 3.0;
+    const WH = 2.4;
     const WT = 0.16;
 
     const addFloor = (mat: THREE.Material, x1: number, x2: number, z1: number, z2: number) => {

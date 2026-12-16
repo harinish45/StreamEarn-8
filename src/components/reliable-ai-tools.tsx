@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, ExternalLink, Grid2X2, List, Search, Sparkles, X } from 'lucide-react';
 import { currentAIDirectory, type CurrentAITool } from '@/lib/current-ai-directory';
 import { currentAIAdditions } from '@/lib/current-ai-additions';
+import { BeamSearch } from '@/components/ui/beam-search';
 
 const automationTools: CurrentAITool[] = [
   { name: 'n8n', url: 'https://n8n.io/', summary: 'Visual workflow automation with AI nodes, code steps and self-hosting.', tags: ['automation','workflow','self-hosted'], featured: true },
@@ -78,7 +79,7 @@ export function ReliableAiTools() {
             <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">AI Tools Directory</h1>
             <p className="mt-1 text-xs text-white/55">Pick a category to explore its tools cleanly, or search across everything.</p>
           </div>
-          <div className="relative w-full md:w-80"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35"/><input value={q} maxLength={120} onChange={e=>setQ(e.target.value)} placeholder="Search all AI tools..." className="h-10 w-full rounded-xl border border-white/10 bg-black/30 pl-9 pr-9 text-xs text-white outline-none placeholder:text-white/30 focus:border-white/25" aria-label="Search AI tools"/>{q && <button onClick={()=>setQ('')} className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-white/45 hover:bg-white/10 hover:text-white" aria-label="Clear search"><X className="h-3.5 w-3.5"/></button>}</div>
+          <div className="w-full md:w-80"><BeamSearch value={q} onChange={setQ} placeholder="Search all AI tools…" /></div>
         </div>
       </section>
 

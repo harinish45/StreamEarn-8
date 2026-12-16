@@ -20,6 +20,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { BeamSearch } from '@/components/ui/beam-search';
 import { Header } from '@/components/header';
 
 type Kind = 'Internship' | 'Scholarship' | 'Program';
@@ -441,34 +442,54 @@ export function OpportunityTypePage({ kind }: { kind: Kind }) {
       </section>
 
       <section className="mt-4 rounded-2xl border border-border/70 bg-card/75 p-3 md:p-4">
-        <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
-          <div className="relative min-w-0 flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} className="h-10 border-border/70 bg-background/55 pl-9" placeholder={isProgram ? 'Search program, organization, skill, category…' : 'Search role, skill, company, location…'} />
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+          <div className="min-w-0 flex-1">
+            <BeamSearch
+              value={q}
+              onChange={setQ}
+              placeholder={isProgram ? 'Search program, organization, skill, category…' : 'Search role, skill, company, location…'}
+              trailing={
+                <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline">
+                  ESC
+                </kbd>
+              }
+            />
           </div>
-          <div className="flex gap-1 rounded-xl border border-border/70 bg-background/45 p-1">
-            <Button size="sm" variant={view === 'list' ? 'secondary' : 'ghost'} onClick={() => setView('list')}>List</Button>
-            <Button size="sm" variant={view === 'grid' ? 'secondary' : 'ghost'} onClick={() => setView('grid')}>Grid</Button>
+          <div className="flex shrink-0 items-center gap-2">
+            <select
+              value={opening}
+              onChange={(e) => setOpening(e.target.value as 'All' | Opening)}
+              aria-label="Filter by opening status"
+              className="h-11 rounded-xl border border-border bg-background/80 px-3 text-xs font-medium outline-none focus:border-primary/50"
+            >
+              <option value="All">Status: All</option>
+              {(Object.keys(rank) as Opening[]).map((status) => (
+                <option key={status} value={status}>{status}</option>
+              ))}
+            </select>
+            <div className="flex h-11 items-center gap-0.5 rounded-xl border border-border bg-background/60 p-1">
+              <Button size="sm" variant={view === 'list' ? 'secondary' : 'ghost'} className="h-9 px-3 text-xs" onClick={() => setView('list')}>List</Button>
+              <Button size="sm" variant={view === 'grid' ? 'secondary' : 'ghost'} className="h-9 px-3 text-xs" onClick={() => setView('grid')}>Grid</Button>
+            </div>
           </div>
         </div>
 
         {isProgram && (
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
+          <div className="mt-3 flex flex-wrap gap-1.5">
             {programTypes.map((type) => (
-              <Button key={type} size="sm" variant={programType === type ? 'default' : 'outline'} className="h-7 px-2.5 text-[11px]" onClick={() => setProgramType(type)}>
+              <Button
+                key={type}
+                size="sm"
+                variant={programType === type ? 'default' : 'outline'}
+                className="h-7 rounded-full px-2.5 text-[11px]"
+                onClick={() => setProgramType(type)}
+              >
                 {type !== 'All' && iconForProgram(type)}
                 {type}
               </Button>
             ))}
           </div>
         )}
-
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          <Button size="sm" variant={opening === 'All' ? 'default' : 'outline'} className="h-7 px-2.5 text-[11px]" onClick={() => setOpening('All')}>All</Button>
-          {(Object.keys(rank) as Opening[]).map((status) => (
-            <Button size="sm" key={status} variant={opening === status ? 'default' : 'outline'} className="h-7 px-2.5 text-[11px]" onClick={() => setOpening(status)}>{status}</Button>
-          ))}
-        </div>
       </section>
 
       {filtered.length === 0 ? (

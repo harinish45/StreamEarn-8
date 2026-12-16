@@ -20,6 +20,7 @@ import { Header } from '@/components/header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { BeamSearch } from '@/components/ui/beam-search';
 
 const CyberOffice3D = dynamic(
   () => import('@/components/cyber-office-3d').then((m) => m.CyberOffice3D),
@@ -230,7 +231,7 @@ export default function CybersecurityPage() {
   return (
     <>
       <Header showSidebarTrigger />
-      <main className="mx-auto w-full max-w-[1480px] space-y-4 px-3 pb-16 pt-3 sm:px-5 lg:px-7">
+      <main className="mx-auto w-full max-w-[1440px] space-y-4 overflow-x-hidden px-3 pb-16 pt-3 sm:px-5 lg:px-6">
         {/* Compact Header */}
         <section className="rounded-2xl border bg-card p-4 sm:p-5">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -353,13 +354,11 @@ export default function CybersecurityPage() {
         ) : (
           /* Organized Directory View */
           <section className="space-y-4">
-            <div className="relative max-w-md">
-              <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
+            <div className="max-w-md">
+              <BeamSearch
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={setQuery}
                 placeholder="Search platforms, categories…"
-                className="h-9 pl-9 text-sm"
               />
             </div>
             <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">

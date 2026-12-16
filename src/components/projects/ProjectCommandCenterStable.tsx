@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { Header } from '@/components/header';
+import { BeamSearch } from '@/components/ui/beam-search';
 
 type Project = {
   id: string;
@@ -821,13 +822,11 @@ export default function ProjectCommandCenterStable({ initialProjects = [] }: { i
               );
             })}
           </div>
-          <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-            <input
+          <div className="w-full sm:w-80">
+            <BeamSearch
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={setQuery}
               placeholder="Filter projects or repos…"
-              className="h-9 w-full rounded-lg border bg-card pl-9 pr-3 text-sm outline-none transition placeholder:text-muted-foreground focus:border-primary/50"
             />
           </div>
         </section>
