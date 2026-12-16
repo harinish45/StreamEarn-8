@@ -8,6 +8,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ThemeEffects } from "@/components/theme-effects";
 import { AppShell } from "@/components/app-shell";
+import { GlobalCommandPalette } from "@/components/global-command-palette";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-serif" });
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className={`${inter.variable} ${playfair.variable} ${courier.variable} ${orbitron.variable} font-sans antialiased`}>
         <ThemeProvider storageKey="theme" defaultTheme="Batman">
           <ThemeEffects />
+          <GlobalCommandPalette />
           <AppShell>{children}</AppShell>
           <Toaster />
         </ThemeProvider>

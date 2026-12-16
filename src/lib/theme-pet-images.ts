@@ -172,12 +172,12 @@ ${eye3d(148, 124, '#1d4ed8', '#ffffff', 9.5)}
 `);
 
 export const themePetImages: Record<string, string> = {
-  hp: pet_hp,
+  hp: '/pets/hp.jpg',
   st: pet_st,
   pirates: pet_pirates,
   dark: pet_dark,
-  spider: pet_spider,
-  batman: pet_batman,
-  superman: pet_superman,
-  light: pet_light,
+  spider: '/pets/spider.jpg',
+  batman: '/pets/batman.jpg',
+  superman: '/pets/superman.jpg',
+  light: '/pets/light.jpg',
 };

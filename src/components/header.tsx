@@ -9,6 +9,7 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { useTheme } from "@/components/theme-provider";
+import { openGlobalSearch } from "@/components/global-command-palette";
 import { themes } from "@/lib/themes";
 import placeholderImages from "@/lib/placeholder-images.json" with { type: "json" };
 
@@ -67,6 +68,11 @@ export function Header({ viewMode, setViewMode, searchQuery, setSearchQuery, sho
     </div>
     <div className="flex items-center gap-2 md:gap-3">
       {showSearch && <div className="relative hidden md:block"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input placeholder="Search..." className="w-48 bg-secondary pl-8 md:w-64" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} /></div>}
+      <button type="button" onClick={openGlobalSearch} aria-label="Open command palette search" className="inline-flex h-9 items-center gap-2 rounded-full border bg-card/80 px-3 text-xs text-muted-foreground transition hover:border-primary/40 hover:text-foreground">
+        <Search className="h-3.5 w-3.5" />
+        <span className="hidden sm:inline">Search</span>
+        <kbd className="hidden rounded border bg-muted px-1.5 py-0.5 font-mono text-[10px] md:inline">Ctrl K</kbd>
+      </button>
       <span className="hidden rounded-full border bg-card/70 px-3 py-1 text-xs text-muted-foreground lg:inline-flex">{dateLabel || 'Today'}</span>
       <Link href="/notifications" aria-label="Notifications" className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <Bell className="h-5 w-5" /><span className="sr-only">Notifications</span>
