@@ -24,6 +24,7 @@ function LoginController() {
   const searchParams = useSearchParams();
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [oauthLoading, setOauthLoading] = useState<'google' | 'github' | null>(null);
   const [attempts, setAttempts] = useState(0);
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [cooldownSeconds, setCooldownSeconds] = useState(0);
@@ -76,11 +77,42 @@ function LoginController() {
     }
   }
 
+  async function handleOAuthSignIn(provider: 'google' | 'github') {
+    setError('');
+    setOauthLoading(provider);
+    const label = provider === 'google' ? 'Google' : 'GitHub';
+    try {
+      const supabase = createClient();
+      const next = safeNextPath(searchParams.get('next'));
+      const redirectTo = `${window.location.origin}${next}`;
+      const { data, error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo, skipBrowserRedirect: true },
+      });
+      if (oauthError || !data?.url) {
+        throw new Error(`${label} sign-in is not enabled yet. Please sign in with your email and password.`);
+      }
+
+      // Preflight so a disabled provider shows a friendly inline message instead of a raw JSON 400 page.
+      const check = await fetch(data.url, { method: 'GET', redirect: 'manual' }).catch(() => null);
+      if (check && check.status === 400) {
+        throw new Error(`${label} sign-in isn't enabled in Supabase yet. Sign in with email & password (harinishsv@gmail.com) for now.`);
+      }
+
+      window.location.assign(data.url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : `${label} sign-in failed. Please use email and password.`);
+      setOauthLoading(null);
+    }
+  }
+
   return (
     <AuthPage
       onEmailSignIn={handleEmailSignIn}
+      onOAuthSignIn={handleOAuthSignIn}
       error={error}
       loading={loading}
+      oauthLoading={oauthLoading}
       cooldownSeconds={cooldownSeconds}
       homeHref="/"
     />
