@@ -25,7 +25,7 @@ export function ScheduledOpportunityFeed({ kind }: { kind: Kind }) {
     else setLoadingMore(true);
     setError(false);
     try {
-      const response = await fetch(`/api/scheduler?category=${category}&freshDays=30&limit=${PAGE_SIZE}&offset=${nextOffset}`, { cache: 'no-store' });
+      const response = await fetch(`/api/scheduler?category=${category}&limit=${PAGE_SIZE}&offset=${nextOffset}`, { cache: 'no-store' });
       if (!response.ok) throw new Error('Failed to load');
       const data = await response.json();
       const rows = Array.isArray(data) ? data : [];

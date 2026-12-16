@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CheckSquare, ExternalLink, Grid2X2, List, Newspaper, RefreshCw, Search, Square, Trash2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { BeamSearch } from '@/components/ui/beam-search';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
@@ -34,7 +35,7 @@ export function NewsSection({ compact = false }: { compact?: boolean }) {
     else setLoadingMore(true);
     setScheduleError(false);
     try {
-      const response = await fetch(`/api/scheduler?category=ai_news&freshDays=7&limit=${PAGE_SIZE}&offset=${nextOffset}`, { cache: 'no-store' });
+      const response = await fetch(`/api/scheduler?category=ai_news&limit=${PAGE_SIZE}&offset=${nextOffset}`, { cache: 'no-store' });
       if (!response.ok) throw new Error('Failed to load scheduled news');
       const data = await response.json();
       const rows: ScheduledNews[] = Array.isArray(data) ? data : [];
@@ -113,12 +114,12 @@ export function NewsSection({ compact = false }: { compact?: boolean }) {
         <h2 className="mt-1 text-xl font-semibold tracking-tight">What’s changing in AI</h2>
         <p className="mt-0.5 text-[10px] leading-4 text-muted-foreground">Only recently published, verified stories from the last 7 days are shown{updatedAt ? ` · refreshed ${updatedAt.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}` : ''}.</p>
       </div>
-      {!compact&&<div className="flex flex-wrap gap-1.5">
-        <div className="relative w-full sm:w-56"><Search className="absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground"/><Input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search news..." className="h-9 pl-8 text-xs"/></div>
+      {!compact&&<div className="flex flex-wrap items-center gap-1.5">
+        <div className="w-full sm:w-64"><BeamSearch value={query} onChange={setQuery} placeholder="Search AI news…"/></div>
         <div className="flex rounded-md border bg-card p-0.5"><Button size="sm" variant={view==='grid'?'default':'ghost'} onClick={()=>setView('grid')} className="h-8 px-2"><Grid2X2 className="h-3 w-3"/></Button><Button size="sm" variant={view==='list'?'default':'ghost'} onClick={()=>setView('list')} className="h-8 px-2"><List className="h-3 w-3"/></Button></div>
         <Button size="sm" variant="outline" onClick={()=>toggleAll(scheduledVisible)} disabled={!scheduledVisible.length} className="h-9 text-[10px]">{allSelected?<CheckSquare className="mr-1.5 h-3 w-3"/>:<Square className="mr-1.5 h-3 w-3" />}{allSelected?'Clear':'Select'}</Button>
         <Button size="sm" variant="destructive" onClick={()=>void deleteSelected()} disabled={!selected.length} className="h-9 text-[10px]"><Trash2 className="mr-1.5 h-3 w-3"/>Delete{selected.length ? ' ('+selected.length+')' : ''}</Button>
-        <Button size="sm" variant="ghost" onClick={()=>void loadScheduled(0)} disabled={loadingScheduled||loadingMore} className="h-9 text-[10px]"><RefreshCw className={`mr-1.5 h-3 w-3 ${loadingScheduled?'animate-spin':''}`}/>Refresh</Button>
+        <Button size="sm" variant="ghost" onClick={async()=>{setLoadingScheduled(true);try{await fetch('/api/cron/weekly-refresh',{method:'POST'});}catch{}await loadScheduled(0);}} disabled={loadingScheduled||loadingMore} className="h-9 text-[10px]"><RefreshCw className={`mr-1.5 h-3 w-3 ${loadingScheduled?'animate-spin':''}`}/>Sync Now</Button>
       </div>}
     </div>
 
