@@ -21,6 +21,14 @@ export function Pet3DCompanion({ charId, triggerSeq, retreated, fallbackImage }:
   const tetherRef = useRef<THREE.Mesh | null>(null);
   const resetTimerRef = useRef<ReturnType<typeof globalThis.setTimeout> | null>(null);
   const [webglFailed, setWebglFailed] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
 
   useEffect(() => {
     retreatedRef.current = retreated;
@@ -46,6 +54,7 @@ export function Pet3DCompanion({ charId, triggerSeq, retreated, fallbackImage }:
   }, [triggerSeq]);
 
   useEffect(() => {
+    if (isMobile) return;
     const host = hostRef.current;
     if (!host) return;
 
@@ -146,10 +155,10 @@ export function Pet3DCompanion({ charId, triggerSeq, retreated, fallbackImage }:
         host.removeChild(renderer.domElement);
       }
     };
-  }, [charId]);
+  }, [charId, isMobile]);
 
-  if (webglFailed) {
-    return <img className="h-16 w-16 rounded-full object-cover" src={fallbackImage} alt="" draggable={false} />;
+  if (webglFailed || isMobile) {
+    return <img className="h-12 w-12 rounded-full border-2 border-primary/50 object-cover shadow-lg" src={fallbackImage} alt="" draggable={false} />;
   }
 
   return <div ref={hostRef} className="h-[108px] w-[90px] sm:h-[124px] sm:w-[104px]" />;
