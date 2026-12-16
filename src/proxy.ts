@@ -22,7 +22,9 @@ export async function proxy(request: NextRequest) {
     path === '/api/auth/logout' ||
     path === '/api/auth/session' ||
     path.startsWith('/api/auth/oauth/') ||
-    path === '/streamearn-wordmark.svg';
+    path === '/streamearn-wordmark.svg' ||
+    path === '/streamearn-mark.svg' ||
+    path.startsWith('/pets/');
   const selfAuthenticated = path === '/api/mcp' || (path === '/api/scheduler' && request.method !== 'GET');
 
   if (path === '/login' || path === '/mfa' || path === '/api/auth/login' || path === '/api/auth/mfa/verify') {
