@@ -24,7 +24,6 @@ function LoginController() {
   const searchParams = useSearchParams();
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [oauthLoading, setOauthLoading] = useState<'google' | 'github' | null>(null);
   const [attempts, setAttempts] = useState(0);
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [cooldownSeconds, setCooldownSeconds] = useState(0);
@@ -77,33 +76,11 @@ function LoginController() {
     }
   }
 
-  async function handleOAuthSignIn(provider: 'google' | 'github') {
-    setError('');
-    setOauthLoading(provider);
-    try {
-      const supabase = createClient();
-      const next = safeNextPath(searchParams.get('next'));
-      const redirectTo = `${window.location.origin}${next}`;
-      const { error: oauthError } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: { redirectTo },
-      });
-      if (oauthError) {
-        throw new Error(`${provider === 'google' ? 'Google' : 'GitHub'} sign-in is not enabled yet. Please use email and password.`);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Social sign-in failed. Please try email and password.');
-      setOauthLoading(null);
-    }
-  }
-
   return (
     <AuthPage
       onEmailSignIn={handleEmailSignIn}
-      onOAuthSignIn={handleOAuthSignIn}
       error={error}
       loading={loading}
-      oauthLoading={oauthLoading}
       cooldownSeconds={cooldownSeconds}
       homeHref="/"
     />
