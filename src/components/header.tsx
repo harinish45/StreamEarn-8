@@ -8,7 +8,6 @@ import { Input } from "@/components/ui/input";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
-import { createClient } from "@/lib/supabase/client";
 import { useTheme } from "@/components/theme-provider";
 import { themes } from "@/lib/themes";
 import placeholderImages from "@/lib/placeholder-images.json" with { type: "json" };
@@ -53,7 +52,7 @@ export function Header({ viewMode, setViewMode, searchQuery, setSearchQuery, sho
 
   const handleLogout = async () => {
     setAccountOpen(false);
-    try { await createClient().auth.signOut(); } finally { window.location.assign('/login'); }
+    try { await fetch('/api/auth/logout', { method: 'POST' }); } finally { window.location.assign('/login'); }
   };
 
   const chooseTheme = (name: string) => {

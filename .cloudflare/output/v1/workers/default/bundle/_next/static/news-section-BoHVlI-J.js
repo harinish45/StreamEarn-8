@@ -1,0 +1,2 @@
+import{t as e}from"./server-C6pYV2u-.js";var t=e(()=>{throw Error(`Unexpectedly client reference export 'NewsSection' is called on server`)},`75b0008ad049`,`NewsSection`);export{t};
+//# sourceMappingURL=news-section-BoHVlI-J.js.map

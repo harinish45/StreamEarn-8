@@ -2,16 +2,14 @@ import Link from 'next/link';
 import { Bell, CheckCircle2, ArrowLeft } from 'lucide-react';
 import { Header } from '@/components/header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import { getCurrentSession } from '@/lib/db/auth';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Notifications | StreamEarn' };
 
 export default async function NotificationsPage() {
-  const supabase = await createSupabaseServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user) {
+  const session = await getCurrentSession();
+  if (!session) {
     return (
       <>
         <Header />
@@ -27,25 +25,19 @@ export default async function NotificationsPage() {
       </>
     );
   }
-
   return (
     <>
       <Header />
       <main className="mx-auto w-full max-w-3xl p-4 md:p-6">
         <div className="mb-5 flex items-center gap-3">
-          <Link href="/dashboard" aria-label="Back to dashboard" className="rounded-lg border p-2 hover:bg-accent">
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
+          <Link href="/dashboard" aria-label="Back to dashboard" className="rounded-lg border p-2 hover:bg-accent"><ArrowLeft className="h-4 w-4" /></Link>
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Notifications</h1>
             <p className="text-sm text-muted-foreground">Updates and account activity</p>
           </div>
         </div>
-
         <Card className="themed-card">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Bell className="h-5 w-5" /> Recent notifications</CardTitle>
-          </CardHeader>
+          <CardHeader><CardTitle className="flex items-center gap-2"><Bell className="h-5 w-5" /> Recent notifications</CardTitle></CardHeader>
           <CardContent>
             <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-14 text-center">
               <CheckCircle2 className="mb-3 h-9 w-9 text-emerald-400" />

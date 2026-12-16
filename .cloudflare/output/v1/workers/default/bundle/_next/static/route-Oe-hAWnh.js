@@ -1,0 +1,2 @@
+import{r as e}from"./server-By-rK8je.js";import{r as t,s as n,t as r}from"./auth-a-YyACz_.js";import{n as i}from"./security-CxbnRcVY.js";async function a(a){let o=i(a);if(o)return o;try{let e=a.cookies.get(r)?.value;await n(e)}catch(e){console.error(`[auth/logout] failed`,e)}let s=e.json({ok:!0},{headers:{"Cache-Control":`no-store`}});return t(s),s}export{a as POST};
+//# sourceMappingURL=route-Oe-hAWnh.js.map

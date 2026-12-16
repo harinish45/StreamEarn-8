@@ -1,0 +1,2 @@
+import{t as e}from"./server-C6pYV2u-.js";var t=e(()=>{throw Error(`Unexpectedly client reference export 'Header' is called on server`)},`8387d64f5b5e`,`Header`);export{t};
+//# sourceMappingURL=header-CTQCNzuz.js.map

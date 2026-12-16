@@ -1,0 +1,2 @@
+import{t as e}from"./rolldown-runtime-Dd404Og2.js";import{c as t}from"../../index.js";var n=e((e=>{var n=t();e.version=n.version,e.prerender=n.prerender,e.resumeAndPrerender=n.resumeAndPrerender}));export default n();
+//# sourceMappingURL=static.edge-DXacTco9.js.map

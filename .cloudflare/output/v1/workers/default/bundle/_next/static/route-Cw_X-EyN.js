@@ -1,0 +1,2 @@
+import{r as e}from"./server-By-rK8je.js";var t=`force-dynamic`;async function n(){return e.json({status:`ok`},{headers:{"Cache-Control":`no-store`}})}export{n as GET,t as dynamic};
+//# sourceMappingURL=route-Cw_X-EyN.js.map

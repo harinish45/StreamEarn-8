@@ -1,0 +1,1 @@
+{"version":3,"file":"page-BXNwPbRd.js","names":["redirect","ScholarshipsPage"],"sources":["../../../../../../../../src/app/scholarships/page.tsx"],"sourcesContent":["import { redirect } from 'next/navigation';\r\nexport default function ScholarshipsPage(){ redirect('/opportunities'); }\r\n"],"mappings":"A,kGACA,SAAwBC,GAAkB,CAAED,EAAS,gBAAgB,CAAG,C"}

@@ -1,0 +1,1 @@
+{"version":3,"file":"page-wDG6yuLk.js","names":["redirect","DashboardPage"],"sources":["../../../../../../../../src/app/dashboard/page.tsx"],"sourcesContent":["import { redirect } from 'next/navigation';\r\n\r\nexport default function DashboardPage() {\r\n  redirect('/workspace');\r\n}\r\n"],"mappings":"A,kGAEA,SAAwBC,GAAgB,CACtCD,EAAS,YAAY,CACvB,C"}

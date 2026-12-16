@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Archive, CalendarDays, ChevronLeft, ChevronRight, Grip, MoreHorizontal, Plus, RotateCcw, Search, Trash2 } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
 
 type Palette = 'lemon'|'blush'|'sky'|'mint'|'peach'|'lilac';
 type PaperStyle = 'plain'|'lined'|'grid'|'legal'|'stripe';
@@ -90,28 +89,23 @@ export function PlannerStickyWorkspace(){
   const cloudReady=useRef(false);
   const cloudPageIds=useRef<Set<string>>(new Set());
   const cloudNoteIds=useRef<Set<string>>(new Set());
-  const db=useMemo(()=>createClient(),[]);
-
-  const toPageRow=(p:Page,userId:string)=>({id:p.id,owner_id:userId,title:p.title,created_at:p.created,updated_at:p.updated});
-  const toNoteRow=(n:Sticky,userId:string)=>({id:n.id,owner_id:userId,page_id:n.pageId,text:n.text,color:n.color,style:n.style,x:n.x,y:n.y,rotation:n.rotation,done:n.done,archived:n.archived,created_at:n.created,updated_at:n.updated});
   const fromPageRow=(p:any):Page=>({id:p.id,title:p.title||'Untitled',created:p.created_at||now(),updated:p.updated_at||p.created_at||now()});
   const fromNoteRow=(n:any):Sticky=>({id:n.id,pageId:n.page_id,text:n.text||'',color:validPalette(n.color),style:validPaper(n.style),x:Number(n.x)||24,y:Number(n.y)||24,rotation:Number(n.rotation)||0,done:Boolean(n.done),created:n.created_at||now(),updated:n.updated_at||n.created_at||now(),archived:Boolean(n.archived)});
 
   const queueCloudSync=(snapshot:Persisted)=>{
     cloudSyncQueue.current=cloudSyncQueue.current.then(async()=>{
       if(!cloudReady.current)return;
-      const {data:{user}}=await db.auth.getUser();
-      if(!user)return;
-      const pageIds=new Set(snapshot.pages.map(p=>p.id));
-      const noteIds=new Set(snapshot.notes.map(n=>n.id));
-      const removedNotes=[...cloudNoteIds.current].filter(id=>!noteIds.has(id));
-      const removedPages=[...cloudPageIds.current].filter(id=>!pageIds.has(id));
-      if(removedNotes.length)await db.from('planner_sticky_notes').delete().in('id',removedNotes).eq('owner_id',user.id);
-      if(removedPages.length)await db.from('planner_sticky_pages').delete().in('id',removedPages).eq('owner_id',user.id);
-      if(snapshot.pages.length)await db.from('planner_sticky_pages').upsert(snapshot.pages.map(p=>toPageRow(p,user.id)),{onConflict:'id'});
-      if(snapshot.notes.length)await db.from('planner_sticky_notes').upsert(snapshot.notes.map(n=>toNoteRow(n,user.id)),{onConflict:'id'});
-      cloudPageIds.current=pageIds;
-      cloudNoteIds.current=noteIds;
+      const res=await fetch('/api/planner/sticky',{
+        method:'PUT',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          pages:snapshot.pages.map(p=>({id:p.id,title:p.title,created_at:p.created,updated_at:p.updated})),
+          notes:snapshot.notes.map(n=>({id:n.id,page_id:n.pageId,text:n.text,color:n.color,style:n.style,x:n.x,y:n.y,rotation:n.rotation,done:n.done,archived:n.archived,created_at:n.created,updated_at:n.updated})),
+        }),
+      });
+      if(!res.ok)throw new Error('Sticky sync failed');
+      cloudPageIds.current=new Set(snapshot.pages.map(p=>p.id));
+      cloudNoteIds.current=new Set(snapshot.notes.map(n=>n.id));
     }).catch(error=>console.error('[planner-sticky] sync failed',error));
   };
 
@@ -121,15 +115,11 @@ export function PlannerStickyWorkspace(){
     let cancelled=false;
     const hydrate=async()=>{
       try{
-        const {data:{user},error:authError}=await db.auth.getUser();
-        if(authError||!user)return;
-        const [pr,nr]=await Promise.all([
-          db.from('planner_sticky_pages').select('*').eq('owner_id',user.id).order('updated_at',{ascending:false}),
-          db.from('planner_sticky_notes').select('*').eq('owner_id',user.id).order('updated_at',{ascending:false})
-        ]);
-        if(pr.error||nr.error)throw pr.error||nr.error;
-        const remotePages=(pr.data||[]).map(fromPageRow);
-        const remoteNotes=(nr.data||[]).map(fromNoteRow);
+        const res=await fetch('/api/planner/sticky',{cache:'no-store'});
+        if(!res.ok)return;
+        const payload=await res.json();
+        const remotePages=(Array.isArray(payload?.pages)?payload.pages:[]).map(fromPageRow);
+        const remoteNotes=(Array.isArray(payload?.notes)?payload.notes:[]).map(fromNoteRow);
         const localNow=dataRef.current;
         const pm=new Map<string,Page>();
         [...remotePages,...localNow.pages].forEach(p=>{const old=pm.get(p.id);if(!old||new Date(p.updated).getTime()>=new Date(old.updated).getTime())pm.set(p.id,p)});
@@ -145,7 +135,7 @@ export function PlannerStickyWorkspace(){
     };
     void hydrate();
     return()=>{cancelled=true};
-  },[db]);
+  },[]);
 
   useEffect(()=>{
     if(!ready)return;

@@ -1,0 +1,2 @@
+import{t as e}from"./server-C6pYV2u-.js";var t=e(()=>{throw Error(`Unexpectedly client reference export 'default' is called on server`)},`4c82ee1783f4`,`default`);export{t as default};
+//# sourceMappingURL=loading-Cm6__aHz.js.map

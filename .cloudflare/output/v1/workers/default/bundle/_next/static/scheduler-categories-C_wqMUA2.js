@@ -1,0 +1,2 @@
+var e=[`ai_news`,`internships`,`scholarships`,`earnings`],t=[`ai_news`,`internships`,`scholarships`];function n(t){return typeof t==`string`&&e.includes(t)}function r(e){return typeof e==`string`&&t.includes(e)}export{n,r as t};
+//# sourceMappingURL=scheduler-categories-C_wqMUA2.js.map

@@ -1,0 +1,2 @@
+import{t as e}from"./server-C6pYV2u-.js";import{t}from"./framework~index~file-based-metadata~page~page~page~page~page~layout~page~page~layout~page~p~f7q1qbul-CDIRsw8X.js";var n=e(()=>{throw Error(`Unexpectedly client reference export 'default' is called on server`)},`e7d63d602f63`,`default`),r=t();function i(){return(0,r.jsx)(n,{})}export{i as default};
+//# sourceMappingURL=page-BZxgiOVH.js.map
