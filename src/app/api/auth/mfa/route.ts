@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getCurrentSession, userHasVerifiedTotp } from '@/lib/db/auth';
+import { getCurrentSession, isMfaFresh, userHasVerifiedTotp } from '@/lib/db/auth';
 import { dbFirst, dbQuery } from '@/lib/db/neon';
 import { buildOtpAuthUri, generateTotpSecret } from '@/lib/db/totp';
 import { rejectCrossOrigin } from '@/lib/security';
@@ -12,7 +12,7 @@ export async function GET() {
     [session.userId],
   );
   return NextResponse.json(
-    { enabled: Boolean(row), factorId: row?.id ?? null, verifiedAt: row?.verified_at ?? null, aal: session.aal },
+    { enabled: Boolean(row), factorId: row?.id ?? null, verifiedAt: row?.verified_at ?? null, aal: isMfaFresh(session) ? 'aal2' : 'aal1' },
     { headers: { 'Cache-Control': 'no-store' } },
   );
 }

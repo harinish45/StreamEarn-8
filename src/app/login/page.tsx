@@ -23,9 +23,20 @@ function LoginController() {
   const searchParams = useSearchParams();
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [oauthLoading, setOauthLoading] = useState<'google' | 'github' | null>(null);
   const [attempts, setAttempts] = useState(0);
   const [cooldownUntil, setCooldownUntil] = useState(0);
   const [cooldownSeconds, setCooldownSeconds] = useState(0);
+
+  useEffect(() => {
+    const errParam = searchParams.get('error');
+    if (errParam === 'oauth_unconfigured') {
+      const provider = searchParams.get('provider') === 'github' ? 'GitHub' : 'Google';
+      setError(`${provider} OAuth isn't configured in Vercel env vars yet. Sign in with email & password (harinishsv@gmail.com) for now.`);
+    } else if (errParam === 'oauth_failed') {
+      setError('Social sign-in could not be completed. Please try email & password.');
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (!cooldownUntil) return;
@@ -69,11 +80,20 @@ function LoginController() {
     }
   }
 
+  async function handleOAuthSignIn(provider: 'google' | 'github') {
+    setError('');
+    setOauthLoading(provider);
+    const next = safeNextPath(searchParams.get('next'));
+    window.location.assign(`/api/auth/oauth/${provider}?next=${encodeURIComponent(next)}`);
+  }
+
   return (
     <AuthPage
       onEmailSignIn={handleEmailSignIn}
+      onOAuthSignIn={handleOAuthSignIn}
       error={error}
       loading={loading}
+      oauthLoading={oauthLoading}
       cooldownSeconds={cooldownSeconds}
       homeHref="/"
     />

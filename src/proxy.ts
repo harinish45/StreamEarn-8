@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { type AuthSession, getSessionFromToken, SESSION_COOKIE_NAME, userHasVerifiedTotp } from '@/lib/db/auth';
+import { type AuthSession, getSessionFromToken, isMfaFresh, SESSION_COOKIE_NAME, userHasVerifiedTotp } from '@/lib/db/auth';
 import { rateLimit, rejectCrossOrigin, rejectUnsupportedMethod } from '@/lib/security';
 
 const API_METHODS = ['GET', 'HEAD', 'OPTIONS', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
@@ -21,6 +21,7 @@ export async function proxy(request: NextRequest) {
     path === '/api/auth/login' ||
     path === '/api/auth/logout' ||
     path === '/api/auth/session' ||
+    path.startsWith('/api/auth/oauth/') ||
     path === '/streamearn-wordmark.svg';
   const selfAuthenticated = path === '/api/mcp' || (path === '/api/scheduler' && request.method !== 'GET');
 
@@ -72,7 +73,7 @@ export async function proxy(request: NextRequest) {
   if (path !== '/mfa' && path !== '/api/auth/mfa' && path !== '/api/auth/mfa/verify' && path !== '/api/auth/logout') {
     try {
       const mfaEnabled = await userHasVerifiedTotp(session.userId);
-      if (mfaEnabled && session.aal !== 'aal2') {
+      if (mfaEnabled && !isMfaFresh(session)) {
         if (isApi) {
           return security(
             NextResponse.json({ error: 'Two-factor verification required' }, { status: 401, headers: { 'Cache-Control': 'no-store' } }),

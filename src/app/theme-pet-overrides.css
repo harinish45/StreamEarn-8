@@ -83,8 +83,14 @@
 
 @media (max-width: 768px) {
   .theme-pet-layer {
-    width: 180px;
-    height: 132px;
+    right: 8px !important;
+    bottom: 8px !important;
+    width: 108px !important;
+    height: 82px !important;
+  }
+  .theme-pet-layer .theme-pet-image {
+    max-width: 96px !important;
+    max-height: 76px !important;
   }
 }
 

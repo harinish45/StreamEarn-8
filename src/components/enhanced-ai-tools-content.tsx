@@ -40,7 +40,7 @@ const frontierTools: CurrentAITool[] = [
 ];
 
 const staleNames = new Set(['Gemini CLI', 'Windsurf', 'GitHub Jobs']);
-const rawDirectory = currentAIDirectory.map(c => c.id === 'automation' ? { ...c, tools: [...c.tools, ...automationTools] } : c).concat(currentAIAdditions, [{ id: 'frontier-current', name: 'Frontier Models & Agent Platforms', description: 'Current frontier models and agent products, refreshed for August 2026.', tools: frontierTools }]);
+const rawDirectory = currentAIDirectory.map(c => c.id === 'automation' ? { ...c, tools: [...c.tools, ...automationTools] } : c).concat(currentAIAdditions, [{ id: 'frontier-current', name: 'Frontier Models & Agent Platforms', description: 'Current frontier models and agent products, refreshed for December 2026.', tools: frontierTools }]);
 const allDirectory: CurrentAICategory[] = rawDirectory.map(category => ({ ...category, tools: category.tools.filter(tool => !staleNames.has(tool.name)) })).filter(category => category.tools.length);
 
 function hueFor(text: string) { let n = 0; for (const ch of text) n = (n * 31 + ch.charCodeAt(0)) % 360; return n; }
@@ -85,7 +85,7 @@ export function EnhancedAiToolsContent() {
             </div>
             <div className="relative max-w-4xl space-y-5">
               <div className="flex flex-wrap gap-2">
-                <Badge className="rounded-full bg-white text-black hover:bg-white"><Sparkles className="mr-1 h-3 w-3"/>Refreshed Aug 2026</Badge>
+                <Badge className="rounded-full bg-white text-black hover:bg-white"><Sparkles className="mr-1 h-3 w-3"/>Refreshed Dec 2026</Badge>
                 <Badge variant="secondary" className="rounded-full bg-white/10 text-white/75">{allDirectory.length} categories</Badge>
                 <Badge variant="secondary" className="rounded-full bg-white/10 text-white/75">{count}+ tools</Badge>
               </div>

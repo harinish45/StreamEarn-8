@@ -4,6 +4,7 @@ import { dbFirst, dbQuery } from './neon';
 
 export const SESSION_COOKIE_NAME = 'se_session';
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const MFA_TTL_MS = 24 * 60 * 60 * 1000; // Re-verify 6-digit MFA every 24 hours
 const PBKDF2_ITERATIONS = 100_000;
 
 export type SessionAal = 'aal1' | 'aal2';
@@ -14,7 +15,13 @@ export interface AuthSession {
   email: string;
   fullName: string;
   aal: SessionAal;
+  mfaVerifiedAt: string | null;
   expiresAt: string;
+}
+
+export function isMfaFresh(session: AuthSession): boolean {
+  if (session.aal !== 'aal2' || !session.mfaVerifiedAt) return false;
+  return Date.now() - new Date(session.mfaVerifiedAt).getTime() < MFA_TTL_MS;
 }
 
 function bytesToHex(bytes: Uint8Array): string {
@@ -96,11 +103,12 @@ export async function getSessionFromToken(rawToken: string | undefined | null): 
     session_id: string;
     user_id: string;
     aal: SessionAal;
+    mfa_verified_at: string | null;
     expires_at: string;
     email: string;
     full_name: string;
   }>(
-    `SELECT s.id AS session_id, s.user_id, s.aal, s.expires_at, u.email, u.full_name
+    `SELECT s.id AS session_id, s.user_id, s.aal, s.mfa_verified_at, s.expires_at, u.email, u.full_name
      FROM sessions s
      JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = $1
@@ -118,12 +126,17 @@ export async function getSessionFromToken(rawToken: string | undefined | null): 
     email: row.email,
     fullName: row.full_name || '',
     aal: row.aal === 'aal2' ? 'aal2' : 'aal1',
+    mfaVerifiedAt: row.mfa_verified_at ? new Date(row.mfa_verified_at).toISOString() : null,
     expiresAt: new Date(row.expires_at).toISOString(),
   };
 }
 
 export async function upgradeSessionAal(sessionId: string, aal: SessionAal): Promise<void> {
-  await dbQuery('UPDATE sessions SET aal = $1 WHERE id = $2', [aal, sessionId]);
+  if (aal === 'aal2') {
+    await dbQuery('UPDATE sessions SET aal = $1, mfa_verified_at = now() WHERE id = $2', [aal, sessionId]);
+  } else {
+    await dbQuery('UPDATE sessions SET aal = $1, mfa_verified_at = NULL WHERE id = $2', [aal, sessionId]);
+  }
 }
 
 export async function deleteSessionByToken(rawToken: string | undefined | null): Promise<void> {

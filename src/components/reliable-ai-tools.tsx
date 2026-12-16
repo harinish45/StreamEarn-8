@@ -32,7 +32,7 @@ const frontierTools: CurrentAITool[] = [
 
 const retired = new Set(['Gemini CLI', 'Windsurf', 'GitHub Jobs']);
 const base = currentAIDirectory.map(c => c.id === 'automation' ? { ...c, tools: [...c.tools, ...automationTools] } : c);
-const categories = [...base, ...currentAIAdditions, { id: 'frontier-current', name: 'Frontier Models & Agent Platforms', description: 'Current frontier models and agent products, refreshed for August 2026.', tools: frontierTools }]
+const categories = [...base, ...currentAIAdditions, { id: 'frontier-current', name: 'Frontier Models & Agent Platforms', description: 'Current frontier models and agent products, refreshed for December 2026.', tools: frontierTools }]
   .map(c => ({ ...c, tools: c.tools.filter(t => !retired.has(t.name)) }))
   .filter(c => c.tools.length);
 
@@ -68,7 +68,7 @@ export function ReliableAiTools() {
       <section className="relative overflow-hidden rounded-[28px] border border-white/10 bg-[#111318] p-6 shadow-[0_24px_70px_rgba(0,0,0,.30)] md:p-10">
         <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(circle at 82% 20%, rgba(255,205,60,.13), transparent 24%), radial-gradient(circle at 64% 90%, rgba(80,120,255,.12), transparent 30%)' }} />
         <div className="relative max-w-4xl">
-          <div className="mb-5 flex flex-wrap gap-2"><span className="inline-flex items-center rounded-full bg-white px-3 py-1.5 text-[10px] font-semibold text-black"><Sparkles className="mr-1.5 h-3 w-3"/>Refreshed Aug 2026</span><span className="rounded-full bg-white/10 px-3 py-1.5 text-[10px] text-white/65">{categories.length} categories</span><span className="rounded-full bg-white/10 px-3 py-1.5 text-[10px] text-white/65">{total}+ tools</span></div>
+          <div className="mb-5 flex flex-wrap gap-2"><span className="inline-flex items-center rounded-full bg-white px-3 py-1.5 text-[10px] font-semibold text-black"><Sparkles className="mr-1.5 h-3 w-3"/>Refreshed Dec 2026</span><span className="rounded-full bg-white/10 px-3 py-1.5 text-[10px] text-white/65">{categories.length} categories</span><span className="rounded-full bg-white/10 px-3 py-1.5 text-[10px] text-white/65">{total}+ tools</span></div>
           <h1 className="text-4xl font-semibold tracking-[-.04em] md:text-6xl">AI Intelligence</h1>
           <p className="mt-3 max-w-3xl text-sm leading-7 text-white/55 md:text-base">Current frontier models, coding agents, automation, research, creative tools and production AI infrastructure — organized without clutter.</p>
           <div className="relative mt-6 max-w-3xl"><Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35"/><input value={q} maxLength={120} onChange={e=>setQ(e.target.value)} placeholder="Search models, agents, coding, research, automation..." className="h-12 w-full rounded-2xl border border-white/10 bg-black/30 pl-11 pr-11 text-sm text-white outline-none placeholder:text-white/25 focus:border-white/25" aria-label="Search AI tools"/>{q && <button onClick={()=>setQ('')} className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-xl text-white/45 hover:bg-white/10 hover:text-white" aria-label="Clear search"><X className="h-4 w-4"/></button>}</div>

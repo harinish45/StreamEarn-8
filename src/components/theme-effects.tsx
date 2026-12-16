@@ -3,25 +3,90 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { themePetImages } from '@/lib/theme-pet-images';
 
-type Pet = { image: string; label: string };
+type Pet = { image: string; label: string; lines: string[]; pitch: number; rate: number };
 
 const petByTheme: Record<string, Pet> = {
-  'harry-potter': { image: themePetImages.hp, label: 'Harry Potter companion' },
-  'stranger-things': { image: themePetImages.st, label: 'Stranger Things companion' },
-  'pirates-of-the-caribbean': { image: themePetImages.pirates, label: 'Pirates companion' },
-  'dark-web-series': { image: themePetImages.dark, label: 'Dark Web Series companion' },
-  'spider-man': { image: themePetImages.spider, label: 'Spider-Man companion' },
-  'batman': { image: themePetImages.batman, label: 'Batman companion' },
-  'superman': { image: themePetImages.superman, label: 'Superman companion' },
-  'light': { image: themePetImages.light, label: 'Light companion' },
+  'harry-potter': {
+    image: themePetImages.hp,
+    label: 'Harry Potter companion',
+    lines: ['Expecto productivity!', 'Stay sharp, wizard.', 'Time to cast some clean code!'],
+    pitch: 1.05,
+    rate: 1.0,
+  },
+  'stranger-things': {
+    image: themePetImages.st,
+    label: 'Stranger Things companion',
+    lines: ['Hawkins status: all clear.', 'Friends do not miss deadlines.', 'Check your radar, commander.'],
+    pitch: 0.9,
+    rate: 0.95,
+  },
+  'pirates-of-the-caribbean': {
+    image: themePetImages.pirates,
+    label: 'Pirates companion',
+    lines: ['Ahoy captain! Full sails ahead.', 'Treasure awaits those who ship.', 'Keep yer compass set to build!'],
+    pitch: 0.85,
+    rate: 0.95,
+  },
+  'dark-web-series': {
+    image: themePetImages.dark,
+    label: 'Dark Web Series companion',
+    lines: ['The cycle continues. Ship it now.', 'Everything is connected.', 'Focus in the present timeline.'],
+    pitch: 0.82,
+    rate: 0.92,
+  },
+  'spider-man': {
+    image: themePetImages.spider,
+    label: 'Spider-Man companion',
+    lines: ['Friendly neighborhood check-in!', 'With great code comes great responsibility.', 'Swing through those tasks!'],
+    pitch: 1.15,
+    rate: 1.08,
+  },
+  batman: {
+    image: themePetImages.batman,
+    label: 'Batman companion',
+    lines: ['I am focused. Stay vigilant.', 'Check your security logs.', 'Gotham needs clean deployments.'],
+    pitch: 0.72,
+    rate: 0.9,
+  },
+  superman: {
+    image: themePetImages.superman,
+    label: 'Superman companion',
+    lines: ['Up, up, and ship it!', 'Ready to save the sprint.', 'Keep pushing forward, hero.'],
+    pitch: 0.95,
+    rate: 1.0,
+  },
+  light: {
+    image: themePetImages.light,
+    label: 'Light companion',
+    lines: ['Bright day to build something awesome!', 'One task at a time.', 'You have got this!'],
+    pitch: 1.18,
+    rate: 1.02,
+  },
 };
 
 const THEME_CLASSES = new Set(Object.keys(petByTheme));
 
+function speakLine(text: string, pitch: number, rate: number) {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.pitch = pitch;
+    utterance.rate = rate;
+    utterance.volume = 0.85;
+    window.speechSynthesis.speak(utterance);
+  } catch {
+    // Voice output is optional and safely skipped if blocked by browser policy.
+  }
+}
+
 export function ThemeEffects() {
   const [theme, setTheme] = useState('');
   const [isClicked, setIsClicked] = useState(false);
+  const [bubble, setBubble] = useState('');
+  const lineIdx = useRef(0);
   const clickTimer = useRef<ReturnType<typeof globalThis.setTimeout> | null>(null);
+  const bubbleTimer = useRef<ReturnType<typeof globalThis.setTimeout> | null>(null);
   const pet = useMemo(() => petByTheme[theme], [theme]);
 
   useEffect(() => {
@@ -36,22 +101,42 @@ export function ThemeEffects() {
 
   useEffect(() => () => {
     if (clickTimer.current !== null) globalThis.clearTimeout(clickTimer.current);
+    if (bubbleTimer.current !== null) globalThis.clearTimeout(bubbleTimer.current);
   }, []);
 
   if (!pet) return null;
 
   const handlePetClick = () => {
+    const line = pet.lines[lineIdx.current % pet.lines.length];
+    lineIdx.current += 1;
     setIsClicked(true);
+    setBubble(line);
+    speakLine(line, pet.pitch, pet.rate);
+
     if (clickTimer.current !== null) globalThis.clearTimeout(clickTimer.current);
     clickTimer.current = globalThis.setTimeout(() => {
       setIsClicked(false);
       clickTimer.current = null;
     }, 450);
+
+    if (bubbleTimer.current !== null) globalThis.clearTimeout(bubbleTimer.current);
+    bubbleTimer.current = globalThis.setTimeout(() => {
+      setBubble('');
+      bubbleTimer.current = null;
+    }, 2600);
   };
 
   return (
     <div className={`theme-pet-layer theme-pet-${theme}`} aria-label={pet.label}>
-      <button type="button" className="theme-pet-interaction" aria-label={pet.label} onClick={handlePetClick}>
+      {bubble && (
+        <div
+          role="status"
+          className="pointer-events-none mb-1 max-w-[170px] rounded-xl border border-border/80 bg-popover/95 px-2.5 py-1.5 text-[10px] font-medium leading-tight text-popover-foreground shadow-lg"
+        >
+          {bubble}
+        </div>
+      )}
+      <button type="button" className="theme-pet-interaction" aria-label={`Tap ${pet.label} to hear a message`} onClick={handlePetClick}>
         <img className="theme-pet-image" src={pet.image} alt="" draggable={false} />
         {isClicked && <span className="theme-pet-click-ring" aria-hidden="true" />}
       </button>

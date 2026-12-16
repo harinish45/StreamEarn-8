@@ -485,62 +485,50 @@ export function OpportunityTypePage({ kind }: { kind: Kind }) {
           )}
         </section>
       ) : (
-        <section className={view === 'grid' ? 'mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3' : 'mt-4 space-y-3'}>
+        <section className={view === 'grid' ? 'mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4' : 'mt-4 space-y-2.5'}>
           {filtered.map((item) => {
             const personalStatus = tracker[item.id] || 'Not reviewed';
             const saved = personalStatus === 'Saved for later';
 
             return (
-              <article key={item.id} className="group overflow-hidden rounded-2xl border border-border/80 bg-card transition duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-[0_16px_42px_rgba(0,0,0,.12)]">
-                <div className={view === 'grid' ? 'block' : 'grid md:grid-cols-[168px_minmax(0,1fr)]'}>
+              <article key={item.id} className="group overflow-hidden rounded-xl border border-border/80 bg-card transition duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-md">
+                <div className={view === 'grid' ? 'block' : 'grid md:grid-cols-[120px_minmax(0,1fr)]'}>
                   <div className={view === 'grid' ? 'relative' : 'relative hidden overflow-hidden border-r border-border/70 md:block'}>
-                    <img src={visual(item.title, item.kind, item.seed)} alt="" className={view === 'grid' ? 'h-32 w-full object-cover' : 'h-full min-h-56 w-full object-cover'} loading="lazy" />
-                    <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-2.5">
-                      <Badge>{item.opening}</Badge>
-                      {item.programType && <Badge variant="secondary">{item.programType}</Badge>}
+                    <img src={visual(item.title, item.kind, item.seed)} alt="" className={view === 'grid' ? 'h-20 w-full object-cover' : 'h-full min-h-36 w-full object-cover'} loading="lazy" />
+                    <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-1.5 p-1.5">
+                      <Badge className="px-1.5 py-0 text-[9px]">{item.opening}</Badge>
+                      {item.programType && <Badge variant="secondary" className="px-1.5 py-0 text-[9px]">{item.programType}</Badge>}
                     </div>
                   </div>
 
-                  <div className="p-4 md:p-5">
-                    <div className="flex items-start gap-3">
-                      <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border/70 bg-background/60 text-[10px] font-bold">{mark(item.org)}</div>
+                  <div className="p-3">
+                    <div className="flex items-start gap-2">
+                      <div className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-border/70 bg-background/60 text-[9px] font-bold">{mark(item.org)}</div>
                       <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-xs font-semibold">{item.org}</p>
-                          <span className="text-[9px] text-muted-foreground">Official source</span>
-                        </div>
-                        <p className="mt-0.5 text-[10px] text-muted-foreground">{item.location} • {item.mode}</p>
+                        <p className="truncate text-[11px] font-semibold">{item.org}</p>
+                        <p className="truncate text-[9px] text-muted-foreground">{item.location} • {item.mode}</p>
                       </div>
-                      <Button size="icon" variant={saved ? 'default' : 'ghost'} className="h-8 w-8 shrink-0" onClick={() => save(item.id, saved ? 'Not reviewed' : 'Saved for later')}>
-                        <Heart className={`h-4 w-4 ${saved ? 'fill-current' : ''}`} />
+                      <Button size="icon" variant={saved ? 'default' : 'ghost'} className="h-7 w-7 shrink-0" onClick={() => save(item.id, saved ? 'Not reviewed' : 'Saved for later')}>
+                        <Heart className={`h-3.5 w-3.5 ${saved ? 'fill-current' : ''}`} />
                       </Button>
                     </div>
 
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <Badge>{item.opening}</Badge>
-                      {item.programType && <Badge variant="outline" className="inline-flex items-center gap-1">{iconForProgram(item.programType)}{item.programType}</Badge>}
-                      {item.deadline && <Badge variant="outline">Deadline {item.deadline}</Badge>}
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {item.programType && <Badge variant="outline" className="inline-flex items-center gap-1 px-1.5 py-0 text-[9px]">{iconForProgram(item.programType)}{item.programType}</Badge>}
+                      {item.deadline && <Badge variant="outline" className="px-1.5 py-0 text-[9px]">Due {item.deadline}</Badge>}
                     </div>
 
-                    <h2 className="mt-3 text-lg font-semibold tracking-tight">{item.title}</h2>
-                    <p className="mt-1 text-[10px] font-semibold uppercase tracking-[.08em] text-primary">{item.focus}</p>
-                    <p className="mt-2 text-xs leading-5 text-muted-foreground">{item.summary}</p>
+                    <h2 className="mt-2 line-clamp-2 text-sm font-semibold leading-snug tracking-tight">{item.title}</h2>
+                    <p className="mt-0.5 line-clamp-1 text-[9px] font-semibold uppercase tracking-[.06em] text-primary">{item.focus}</p>
+                    <p className="mt-1.5 line-clamp-2 text-[11px] leading-4 text-muted-foreground">{item.summary}</p>
 
-                    <div className="mt-3 rounded-xl border border-border/70 bg-background/45 p-3">
-                      <p className="text-[9px] font-semibold uppercase tracking-[.14em] text-muted-foreground">Eligibility</p>
-                      <p className="mt-1 text-xs leading-5">{item.eligibility}</p>
-                    </div>
-
-                    <div className="mt-3 flex flex-col gap-2 border-t border-border/70 pt-3 sm:flex-row sm:items-center sm:justify-between">
-                      <span className="text-[10px] leading-4 text-muted-foreground">{item.benefit}</span>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <select value={personalStatus} onChange={(e) => save(item.id, e.target.value as Personal)} className="h-8 rounded-lg border border-border/70 bg-background/55 px-2 text-[10px]">
-                          {['Not reviewed', 'Interested', 'Applied', 'Interview / Selection', 'Selected', 'Not selected', 'Saved for later'].map((status) => <option key={status}>{status}</option>)}
-                        </select>
-                        <a href={item.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-8 items-center gap-1 rounded-lg border border-border/70 bg-background/55 px-2.5 text-[10px] font-medium hover:border-primary/40 hover:bg-primary/5">
-                          Open official source <ExternalLink className="h-3 w-3" />
-                        </a>
-                      </div>
+                    <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-border/70 pt-2">
+                      <select value={personalStatus} onChange={(e) => save(item.id, e.target.value as Personal)} className="h-7 min-w-0 flex-1 rounded-md border border-border/70 bg-background/55 px-1.5 text-[10px]">
+                        {['Not reviewed', 'Interested', 'Applied', 'Interview / Selection', 'Selected', 'Not selected', 'Saved for later'].map((status) => <option key={status}>{status}</option>)}
+                      </select>
+                      <a href={item.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-border/70 bg-background/55 px-2 text-[10px] font-medium hover:border-primary/40 hover:bg-primary/5">
+                        Open <ExternalLink className="h-3 w-3" />
+                      </a>
                     </div>
                   </div>
                 </div>
