@@ -1,14 +1,17 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { themePetImages } from '@/lib/theme-pet-images';
-import { openGlobalSearch } from '@/components/global-command-palette';
 import { APP_THEME_TO_CHAR, CHARACTER_THEMES, type CharacterId } from '@/lib/characters-3d/themes';
 
 const Pet3DCompanion = dynamic(
   () => import('@/components/pet-3d-companion').then((m) => m.Pet3DCompanion),
+  { ssr: false },
+);
+
+const PetAIAssistant = dynamic(
+  () => import('@/components/pet-ai-assistant').then((m) => m.PetAIAssistant),
   { ssr: false },
 );
 
@@ -23,16 +26,28 @@ const FALLBACK_IMAGE_BY_CHAR: Record<CharacterId, string> = {
   hawkins: themePetImages.st,
 };
 
+const RETREAT_EMOTIONS: Record<CharacterId, string> = {
+  spider: 'Web-zipping to my perch… 🕷️',
+  batman: 'Fading into the Gotham shadows… 🦇',
+  potter: 'Slipping under the cloak… ⚡',
+  cipher: 'Entering Ghost Protocol… 🕶️',
+  pirate: 'Sailing to the crow’s nest… 🏴‍☠️',
+  superman: 'Patrolling from above… ☀️',
+  light: 'Stepping to the executive corner… 💼',
+  hawkins: 'Standing by on Channel 11… 📻',
+};
+
 const THEME_CLASSES = new Set<string>(Object.keys(APP_THEME_TO_CHAR));
 
 export function ThemeEffects() {
-  const router = useRouter();
   const [themeClass, setThemeClass] = useState<string>('');
-  const [bubbleOpen, setBubbleOpen] = useState(false);
-  const [thought, setThought] = useState('');
+  const [chatOpen, setChatOpen] = useState(false);
+  const [retreated, setRetreated] = useState(false);
+  const [emotionNote, setEmotionNote] = useState('');
   const [triggerSeq, setTriggerSeq] = useState(0);
-  const idxRef = useRef(0);
-  const timerRef = useRef<ReturnType<typeof globalThis.setTimeout> | null>(null);
+
+  const idleTimerRef = useRef<ReturnType<typeof globalThis.setTimeout> | null>(null);
+  const emotionTimerRef = useRef<ReturnType<typeof globalThis.setTimeout> | null>(null);
 
   useEffect(() => {
     const read = () => {
@@ -45,107 +60,88 @@ export function ThemeEffects() {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) globalThis.clearTimeout(timerRef.current);
-    };
-  }, []);
-
   const charId: CharacterId = useMemo(
     () => APP_THEME_TO_CHAR[themeClass] || 'batman',
     [themeClass],
   );
   const data = CHARACTER_THEMES[charId];
 
+  const scheduleRetreat = useCallback(() => {
+    if (idleTimerRef.current !== null) globalThis.clearTimeout(idleTimerRef.current);
+    idleTimerRef.current = globalThis.setTimeout(() => {
+      setRetreated(true);
+      setEmotionNote(RETREAT_EMOTIONS[charId]);
+      if (emotionTimerRef.current !== null) globalThis.clearTimeout(emotionTimerRef.current);
+      emotionTimerRef.current = globalThis.setTimeout(() => setEmotionNote(''), 2600);
+    }, 10_000);
+  }, [charId]);
+
+  useEffect(() => {
+    if (!themeClass) return;
+    setRetreated(false);
+    scheduleRetreat();
+    return () => {
+      if (idleTimerRef.current !== null) globalThis.clearTimeout(idleTimerRef.current);
+      if (emotionTimerRef.current !== null) globalThis.clearTimeout(emotionTimerRef.current);
+    };
+  }, [themeClass, scheduleRetreat]);
+
   if (!themeClass) return null;
 
-  const scheduleHide = (ms = 6500) => {
-    if (timerRef.current !== null) globalThis.clearTimeout(timerRef.current);
-    timerRef.current = globalThis.setTimeout(() => {
-      setBubbleOpen(false);
-      timerRef.current = null;
-    }, ms);
+  const wakeAndSchedule = () => {
+    setRetreated(false);
+    setEmotionNote('');
+    scheduleRetreat();
   };
 
   const handlePetClick = () => {
-    const line = data.thoughts[idxRef.current % data.thoughts.length];
-    idxRef.current += 1;
-    setThought(line);
-    setBubbleOpen(true);
+    wakeAndSchedule();
     setTriggerSeq((n) => n + 1);
-    scheduleHide(6500);
-  };
-
-  const runCmd = (action: () => void) => {
-    setBubbleOpen(false);
-    action();
+    setChatOpen((prev) => !prev);
   };
 
   return (
-    <>
-      <div
-        className="pointer-events-none fixed bottom-2 right-2 z-40 flex flex-col items-end sm:bottom-3 sm:right-3"
-        aria-label={`${data.charName} 3D companion`}
-      >
-        {bubbleOpen && (
-          <div
-            role="dialog"
-            aria-label="Companion thoughts and quick commands"
-            className="pointer-events-auto mb-1.5 w-56 rounded-2xl border border-border/80 bg-popover/95 p-3 text-popover-foreground shadow-2xl backdrop-blur-xl"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: data.ui.acc2 }}>
-                {data.charName}
-              </span>
-              <span className="text-[9px] text-muted-foreground">{data.label}</span>
-            </div>
-            <p className="mt-1 text-[11px] font-medium leading-snug">{thought}</p>
-            <div className="mt-2.5 flex flex-wrap gap-1 border-t border-border/60 pt-2">
-              <button
-                type="button"
-                onClick={() => runCmd(openGlobalSearch)}
-                className="rounded-full border bg-background/80 px-2 py-0.5 text-[10px] font-medium transition hover:border-primary/50 hover:text-primary"
-              >
-                ⌘K Search
-              </button>
-              <button
-                type="button"
-                onClick={() => runCmd(() => router.push('/planner'))}
-                className="rounded-full border bg-background/80 px-2 py-0.5 text-[10px] font-medium transition hover:border-primary/50 hover:text-primary"
-              >
-                Planner
-              </button>
-              <button
-                type="button"
-                onClick={() => runCmd(() => router.push('/projects'))}
-                className="rounded-full border bg-background/80 px-2 py-0.5 text-[10px] font-medium transition hover:border-primary/50 hover:text-primary"
-              >
-                Projects
-              </button>
-              <button
-                type="button"
-                onClick={() => runCmd(() => router.push('/cybersecurity'))}
-                className="rounded-full border bg-background/80 px-2 py-0.5 text-[10px] font-medium transition hover:border-primary/50 hover:text-primary"
-              >
-                3D Lab
-              </button>
-            </div>
-          </div>
-        )}
+    <div
+      className="pointer-events-none fixed bottom-2 right-2 z-40 flex flex-col items-end sm:bottom-3 sm:right-3"
+      aria-label={`${data.charName} 3D companion`}
+    >
+      {chatOpen && (
+        <PetAIAssistant
+          character={data}
+          onClose={() => {
+            setChatOpen(false);
+            scheduleRetreat();
+          }}
+          onUserActivity={wakeAndSchedule}
+        />
+      )}
 
-        <button
-          type="button"
-          onClick={handlePetClick}
-          aria-label={`Tap ${data.charName} for thoughts, commands, or 3D inspection`}
-          className="pointer-events-auto cursor-pointer appearance-none border-0 bg-transparent p-0 outline-none transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-primary/60"
+      {emotionNote && !chatOpen && (
+        <div
+          role="status"
+          className="pointer-events-none mb-1 rounded-full border border-border/70 bg-popover/90 px-2.5 py-1 text-[10px] font-medium text-popover-foreground shadow-lg backdrop-blur"
         >
-          <Pet3DCompanion
-            charId={charId}
-            triggerSeq={triggerSeq}
-            fallbackImage={FALLBACK_IMAGE_BY_CHAR[charId]}
-          />
-        </button>
-      </div>
-    </>
+          {emotionNote}
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={handlePetClick}
+        aria-label={`Tap ${data.charName} to open free AI workspace monitor`}
+        className={`pointer-events-auto cursor-pointer appearance-none border-0 bg-transparent p-0 outline-none transition-all duration-700 hover:scale-105 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-primary/60 ${
+          retreated && !chatOpen
+            ? 'translate-x-2 translate-y-2 scale-90 opacity-40'
+            : 'translate-x-0 translate-y-0 scale-100 opacity-100'
+        }`}
+      >
+        <Pet3DCompanion
+          charId={charId}
+          triggerSeq={triggerSeq}
+          retreated={retreated && !chatOpen}
+          fallbackImage={FALLBACK_IMAGE_BY_CHAR[charId]}
+        />
+      </button>
+    </div>
   );
 }

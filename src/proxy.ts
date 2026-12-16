@@ -1,13 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { type AuthSession, getSessionFromToken, isMfaFresh, SESSION_COOKIE_NAME, userHasVerifiedTotp } from '@/lib/db/auth';
-import { rateLimit, rejectCrossOrigin, rejectUnsupportedMethod } from '@/lib/security';
+import { rateLimit, rejectCrossOrigin, rejectUnsupportedMethod, safeNextPath } from '@/lib/security';
 
 const API_METHODS = ['GET', 'HEAD', 'OPTIONS', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
-const BLOCKED_PROBE_RE = /^\/(?:\.env|\.git|\.svn|\.htaccess|wp-admin|wp-login|wp-content|phpmyadmin|pma|xmlrpc\.php|server-status|actuator)(?:\/|$)/i;
+const BLOCKED_PROBE_RE = /^\/(?:\.env|\.git|\.svn|\.htaccess|\.htpasswd|\.aws|\.ssh|\.ds_store|\.vercel|wp-admin|wp-login|wp-content|wp-includes|phpmyadmin|pma|xmlrpc\.php|server-status|actuator|cgi-bin|boaform|swagger|api-docs|package\.json|tsconfig\.json|next\.config)(?:[/.?]|$)/i;
+const PATH_TRAVERSAL_RE = /(?:\.\.|%2e%2e|%00|\\)/i;
 
 export async function proxy(request: NextRequest) {
   const response = NextResponse.next({ request: { headers: request.headers } });
   const path = request.nextUrl.pathname;
+  if (path.length > 1024 || PATH_TRAVERSAL_RE.test(request.nextUrl.href)) {
+    return security(new NextResponse(null, { status: 400 }), request);
+  }
   if (BLOCKED_PROBE_RE.test(path)) {
     return security(new NextResponse(null, { status: 404 }), request);
   }
@@ -28,7 +32,8 @@ export async function proxy(request: NextRequest) {
   const selfAuthenticated = path === '/api/mcp' || (path === '/api/scheduler' && request.method !== 'GET');
 
   if (path === '/login' || path === '/mfa' || path === '/api/auth/login' || path === '/api/auth/mfa/verify') {
-    const limited = rateLimit(request, path.includes('mfa') ? 20 : 30);
+    const limit = path === '/api/auth/mfa/verify' ? 8 : path === '/api/auth/login' ? 10 : 30;
+    const limited = rateLimit(request, limit);
     if (limited) return security(limited, request);
   }
 
@@ -43,6 +48,13 @@ export async function proxy(request: NextRequest) {
     if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method)) {
       const blocked = rejectCrossOrigin(request);
       if (blocked) return security(blocked, request);
+      const ct = request.headers.get('content-type') || '';
+      if (ct && !ct.includes('application/json') && !ct.includes('text/plain')) {
+        return security(
+          NextResponse.json({ error: 'Unsupported content type' }, { status: 415, headers: { 'Cache-Control': 'no-store' } }),
+          request,
+        );
+      }
     }
   }
 
@@ -68,8 +80,8 @@ export async function proxy(request: NextRequest) {
     }
     const redirect = request.nextUrl.clone();
     redirect.pathname = '/login';
-    redirect.searchParams.set('next', path);
-    return NextResponse.redirect(redirect);
+    redirect.searchParams.set('next', safeNextPath(path));
+    return security(NextResponse.redirect(redirect), request);
   }
 
   if (path !== '/mfa' && path !== '/api/auth/mfa' && path !== '/api/auth/mfa/verify' && path !== '/api/auth/logout') {
@@ -84,8 +96,8 @@ export async function proxy(request: NextRequest) {
         }
         const redirect = request.nextUrl.clone();
         redirect.pathname = '/mfa';
-        redirect.searchParams.set('next', path);
-        return NextResponse.redirect(redirect);
+        redirect.searchParams.set('next', safeNextPath(path));
+        return security(NextResponse.redirect(redirect), request);
       }
     } catch {
       return security(
@@ -102,7 +114,7 @@ function security(response: NextResponse, request: NextRequest) {
   response.headers.set('X-Frame-Options', 'DENY');
   response.headers.set('X-Content-Type-Options', 'nosniff');
   response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-  response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=()');
+  response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), serial=(), display-capture=(), magnetometer=(), gyroscope=(), accelerometer=(), midi=()');
   response.headers.set('Cross-Origin-Opener-Policy', 'same-origin');
   response.headers.set('Cross-Origin-Resource-Policy', 'same-origin');
   response.headers.set('X-DNS-Prefetch-Control', 'off');

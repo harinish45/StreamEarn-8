@@ -75,6 +75,8 @@ export function rateLimit(request: NextRequest, limit = 120) {
   return null;
 }
 
+const PRIVATE_HOST_RE = /^(?:localhost|127\.|10\.|192\.168\.|169\.254\.|0\.0\.0\.0|::1|\[::1\]|172\.(?:1[6-9]|2\d|3[01])\.)/i;
+
 export function safeHttpUrl(value: unknown, max = 500) {
   if (typeof value !== 'string' || !value.trim()) return '';
   const candidate = value.trim().slice(0, max);
@@ -82,8 +84,16 @@ export function safeHttpUrl(value: unknown, max = 500) {
     const url = new URL(candidate);
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return '';
     if (url.username || url.password) return '';
+    if (PRIVATE_HOST_RE.test(url.hostname)) return '';
     return url.toString();
   } catch { return ''; }
+}
+
+export function safeNextPath(value: unknown, fallback = '/') {
+  if (typeof value !== 'string') return fallback;
+  const trimmed = value.trim();
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.startsWith('/\\')) return fallback;
+  return trimmed;
 }
 
 export function safeId(value: unknown) {
