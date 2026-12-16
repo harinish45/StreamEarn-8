@@ -13,29 +13,8 @@ type HnHit = {
   points?: number;
 };
 
-type ArbeitnowJob = {
-  slug: string;
-  company_name?: string;
-  title?: string;
-  url?: string;
-  location?: string;
-  remote?: boolean;
-  tags?: string[];
-  created_at?: number;
-};
-
-type RemotiveJob = {
-  id: number;
-  title?: string;
-  company_name?: string;
-  url?: string;
-  category?: string;
-  candidate_required_location?: string;
-  publication_date?: string;
-};
-
 type RefreshItem = {
-  category: 'ai_news' | 'internships';
+  category: 'ai_news';
   title: string;
   description: string;
   source: string;
@@ -71,74 +50,11 @@ async function fetchVerifiedAiNews(): Promise<RefreshItem[]> {
   }
 }
 
-async function fetchVerifiedInternships(): Promise<RefreshItem[]> {
-  const results: RefreshItem[] = [];
-  const [arbRes, remRes] = await Promise.allSettled([
-    fetch('https://www.arbeitnow.com/api/job-board-api', {
-      headers: { 'User-Agent': 'StreamEarn-Weekly-Cron' },
-      cache: 'no-store',
-    }),
-    fetch('https://remotive.com/api/remote-jobs?limit=50', {
-      headers: { 'User-Agent': 'StreamEarn-Weekly-Cron' },
-      cache: 'no-store',
-    }),
-  ]);
-
-  if (arbRes.status === 'fulfilled' && arbRes.value.ok) {
-    const data = (await arbRes.value.json().catch(() => ({}))) as { data?: ArbeitnowJob[] };
-    const matched = (data.data || [])
-      .filter(
-        (j) =>
-          j.title &&
-          j.url &&
-          /^https?:\/\//i.test(j.url) &&
-          /intern|working student|werkstudent|trainee|apprentice/i.test(`${j.title} ${(j.tags || []).join(' ')}`),
-      )
-      .slice(0, 10);
-    for (const j of matched) {
-      results.push({
-        category: 'internships',
-        title: `${String(j.title).trim()} — ${j.company_name || 'Company'}`.slice(0, 220),
-        description: `${j.remote ? 'Remote' : j.location || 'On-site/Hybrid'} · ${(j.tags || []).slice(0, 3).join(', ') || 'Internship'} (via Arbeitnow).`,
-        source: 'arbeitnow.com',
-        url: String(j.url),
-        publishedAt: j.created_at ? new Date(j.created_at * 1000).toISOString() : new Date().toISOString(),
-      });
-    }
-  }
-
-  if (remRes.status === 'fulfilled' && remRes.value.ok) {
-    const data = (await remRes.value.json().catch(() => ({}))) as { jobs?: RemotiveJob[] };
-    const matched = (data.jobs || [])
-      .filter(
-        (j) =>
-          j.title &&
-          j.url &&
-          /^https?:\/\//i.test(j.url) &&
-          /intern|junior|entry|graduate|student|trainee/i.test(`${j.title} ${j.category || ''}`),
-      )
-      .slice(0, 8);
-    for (const j of matched) {
-      results.push({
-        category: 'internships',
-        title: `${String(j.title).trim()} — ${j.company_name || 'Remote'}`.slice(0, 220),
-        description: `${j.candidate_required_location || 'Remote'} · ${j.category || 'Tech'} (via Remotive).`,
-        source: 'remotive.com',
-        url: String(j.url),
-        publishedAt: j.publication_date ? new Date(j.publication_date).toISOString() : new Date().toISOString(),
-      });
-    }
-  }
-
-  return results;
-}
-
 export async function runWeeklyRefresh() {
-  const [news, internships] = await Promise.all([fetchVerifiedAiNews(), fetchVerifiedInternships()]);
-  const items = [...news, ...internships];
+  const news = await fetchVerifiedAiNews();
   let inserted = 0;
 
-  for (const item of items) {
+  for (const item of news) {
     const contentHash = await sha256Hex(JSON.stringify(item));
     const rows = await dbQuery(
       `INSERT INTO scheduler_items (category, title, description, source, url, published_at, content_hash)
@@ -153,7 +69,6 @@ export async function runWeeklyRefresh() {
   return {
     ok: true,
     newsFetched: news.length,
-    internshipsFetched: internships.length,
     inserted,
     refreshedAt: new Date().toISOString(),
   };

@@ -15,18 +15,6 @@ import { Header } from '@/components/header';
 
 const cards = [
   {
-    href: '/internships',
-    label: 'INTERNSHIPS',
-    title: 'Get real-world experience',
-    description: 'Fresh, weekly verified internships limited to the last 30 days with official-source links.',
-    action: 'Explore internships',
-    icon: BriefcaseBusiness,
-    accent: 'from-blue-600/25 via-cyan-500/10 to-transparent',
-    iconTone: 'text-cyan-300',
-    stat: 'Experience',
-    meta: 'Build your resume',
-  },
-  {
     href: '/programs',
     label: 'PROGRAMS',
     title: 'Build your next advantage',
@@ -70,8 +58,7 @@ export default function OpportunitiesPage() {
                   Build your career momentum.
                 </h1>
                 <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
-                  A focused hub for active internships, student programs and free hands-on cybersecurity practice.
-                  Scholarship tracking has been retired.
+                  A focused hub for student programs, fellowships, and free hands-on cybersecurity practice.
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2 text-[10px]">
                   {[

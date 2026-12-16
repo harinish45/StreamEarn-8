@@ -85,7 +85,6 @@ export function GlobalCommandPalette() {
       { id: "nav-ai-tools", group: "Navigate", icon: "sparkles", label: "AI Tools", subtitle: "Category-wise curated AI tools", keywords: "llm coding image video agents", onSelect: go("/ai-tools") },
       { id: "nav-news", group: "Navigate", icon: "newspaper", label: "AI Tech News", subtitle: "Verified weekly AI updates", keywords: "news hn stories updates", onSelect: go("/news") },
       { id: "nav-programs", group: "Navigate", icon: "briefcase", label: "Programs & Fellowships", subtitle: "Ambassadors, fellowships & open source", keywords: "fellowship ambassador mentor gsoc", onSelect: go("/programs") },
-      { id: "nav-internships", group: "Navigate", icon: "briefcase", label: "Internships", subtitle: "Recent internship opportunities", keywords: "jobs careers intern hiring", onSelect: go("/internships") },
       { id: "nav-opportunities", group: "Navigate", icon: "sparkles", label: "Programs Hub", subtitle: "Combined programs & cyber practice", keywords: "opportunities hub", onSelect: go("/opportunities") },
       { id: "nav-hub", group: "Navigate", icon: "file", label: "Resource Hub", subtitle: "Saved guides and references", keywords: "library docs guides", onSelect: go("/hub") },
       { id: "nav-earnings", group: "Navigate", icon: "card", label: "Earning Opportunities", subtitle: "Grants, bounties & freelancing", keywords: "money earn bounty grant", onSelect: go("/earnings") },
