@@ -1,6 +1,8 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useMemo, useState } from 'react';
+import type { CyberStationId } from '@/components/cyber-office-3d';
 import {
   Bot,
   Box,
@@ -18,6 +20,18 @@ import { Header } from '@/components/header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+
+const CyberOffice3D = dynamic(
+  () => import('@/components/cyber-office-3d').then((m) => m.CyberOffice3D),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[460px] w-full items-center justify-center rounded-xl border bg-muted/40 text-xs text-muted-foreground sm:h-[560px]">
+        Loading interactive 3D office…
+      </div>
+    ),
+  },
+);
 
 type GroupId =
   | 'blue-curated'
@@ -199,6 +213,20 @@ export default function CybersecurityPage() {
 
   const isVisible = (s: Station) => collection === 'all' || s.collection === collection;
 
+  const stationMeta = useMemo(() => {
+    const meta = {} as Record<CyberStationId, { label: string; shortLabel: string; color: string; count: number; collection: Collection }>;
+    for (const s of stations) {
+      meta[s.id] = {
+        label: s.label,
+        shortLabel: s.shortLabel,
+        color: s.color,
+        count: platforms.filter((p) => p.station === s.id).length,
+        collection: s.collection,
+      };
+    }
+    return meta;
+  }, []);
+
   return (
     <>
       <Header showSidebarTrigger />
@@ -252,283 +280,11 @@ export default function CybersecurityPage() {
                 <span className="text-slate-400">Tap any glowing workstation</span>
               </div>
 
-              <div className="relative mx-auto w-full overflow-hidden rounded-xl bg-gradient-to-b from-slate-200 to-slate-300 p-2 shadow-inner sm:p-4">
-                <svg
-                  viewBox="0 0 1000 660"
-                  className="h-auto w-full select-none drop-shadow-[0_18px_36px_rgba(15,23,42,0.45)]"
-                  role="img"
-                  aria-label="Interactive 3D architectural cybersecurity office floorplan"
-                >
-                  <defs>
-                    {/* Oak hardwood plank pattern */}
-                    <pattern id="wood" width="60" height="24" patternUnits="userSpaceOnUse">
-                      <rect width="60" height="24" fill="#c79f72" />
-                      <line x1="0" y1="0" x2="60" y2="0" stroke="#b0875a" strokeWidth="1" />
-                      <line x1="0" y1="12" x2="60" y2="12" stroke="#b0875a" strokeWidth="1" />
-                      <line x1="30" y1="0" x2="30" y2="12" stroke="#a67c50" strokeWidth="1" />
-                      <line x1="12" y1="12" x2="12" y2="24" stroke="#a67c50" strokeWidth="1" />
-                      <rect x="0" y="0" width="30" height="12" fill="#d3ad80" opacity="0.32" />
-                      <rect x="12" y="12" width="48" height="12" fill="#bb9163" opacity="0.28" />
-                    </pattern>
-                    {/* Carpet grain */}
-                    <pattern id="carpet" width="12" height="12" patternUnits="userSpaceOnUse">
-                      <rect width="12" height="12" fill="#cfd6dd" />
-                      <circle cx="3" cy="3" r="0.8" fill="#bac3cd" />
-                      <circle cx="9" cy="9" r="0.8" fill="#e1e6ec" />
-                    </pattern>
-                    {/* Concrete server room */}
-                    <linearGradient id="serverFloor" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#d1d5db" />
-                      <stop offset="100%" stopColor="#b8bec7" />
-                    </linearGradient>
-                    {/* Wall bevel */}
-                    <linearGradient id="wallTop" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#3b4f82" />
-                      <stop offset="100%" stopColor="#2c3e6b" />
-                    </linearGradient>
-                    {/* Sunset painting */}
-                    <linearGradient id="sunsetArt" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#f97316" />
-                      <stop offset="50%" stopColor="#ec4899" />
-                      <stop offset="100%" stopColor="#3b82f6" />
-                    </linearGradient>
-                    {/* Blue abstract art */}
-                    <linearGradient id="blueArt" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0%" stopColor="#1e3a8a" />
-                      <stop offset="55%" stopColor="#3b82f6" />
-                      <stop offset="100%" stopColor="#e11d48" />
-                    </linearGradient>
-                    {/* Ambient shadow */}
-                    <filter id="drop" x="-20%" y="-20%" width="140%" height="140%">
-                      <feDropShadow dx="0" dy="5" stdDeviation="4" floodColor="#0f172a" floodOpacity="0.32" />
-                    </filter>
-                    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-                      <feDropShadow dx="0" dy="0" stdDeviation="6" floodColor="#38bdf8" floodOpacity="0.7" />
-                    </filter>
-                  </defs>
-
-                  {/* 3D Base Extrusion */}
-                  <rect x="24" y="24" width="952" height="624" rx="8" fill="#1e293b" opacity="0.35" />
-
-                  {/* Floor Rooms */}
-                  {/* Top-Left: Executive SOC Office (wood) */}
-                  <rect x="34" y="34" width="690" height="300" fill="url(#wood)" />
-                  {/* Top-Right: Server Room Corridor (concrete) */}
-                  <rect x="738" y="34" width="228" height="300" fill="url(#serverFloor)" />
-                  {/* Bottom-Left: AI & Web Lab (carpet) */}
-                  <rect x="34" y="348" width="510" height="278" fill="url(#carpet)" />
-                  {/* Bottom-Right: Reception & Lobby (wood) */}
-                  <rect x="558" y="348" width="408" height="278" fill="url(#wood)" />
-
-                  {/* Subtle interior wall shadows */}
-                  <rect x="34" y="34" width="690" height="18" fill="#0f172a" opacity="0.16" />
-                  <rect x="34" y="34" width="18" height="300" fill="#0f172a" opacity="0.12" />
-                  <rect x="34" y="348" width="510" height="18" fill="#0f172a" opacity="0.16" />
-                  <rect x="558" y="348" width="408" height="18" fill="#0f172a" opacity="0.16" />
-
-                  {/* Exterior & Partition Slate-Blue Architectural Walls */}
-                  <g fill="url(#wallTop)">
-                    {/* Outer top, left, bottom, right */}
-                    <rect x="22" y="22" width="956" height="16" rx="2" />
-                    <rect x="22" y="622" width="956" height="16" rx="2" />
-                    <rect x="22" y="22" width="16" height="616" rx="2" />
-                    <rect x="962" y="22" width="16" height="616" rx="2" />
-                    {/* Horizontal middle divider with doors to top office & server room */}
-                    <rect x="22" y="334" width="570" height="16" />
-                    <rect x="656" y="334" width="132" height="16" />
-                    <rect x="852" y="334" width="126" height="16" />
-                    {/* Vertical top divider (Office / Server Room) */}
-                    <rect x="724" y="22" width="16" height="328" />
-                    {/* Vertical bottom divider (Lab / Reception) */}
-                    <rect x="544" y="334" width="16" height="304" />
-                  </g>
-
-                  {/* Left wall bright windows */}
-                  <rect x="20" y="92" width="20" height="160" fill="#f8fafc" stroke="#94a3b8" strokeWidth="2" />
-                  <line x1="30" y1="92" x2="30" y2="252" stroke="#cbd5e1" strokeWidth="2" />
-                  <rect x="20" y="388" width="20" height="118" fill="#f8fafc" stroke="#94a3b8" strokeWidth="2" />
-                  <line x1="30" y1="388" x2="30" y2="506" stroke="#cbd5e1" strokeWidth="2" />
-
-                  {/* Grey doors */}
-                  <rect x="592" y="336" width="64" height="12" fill="#94a3b8" />
-                  <rect x="788" y="336" width="64" height="12" fill="#94a3b8" />
-                  {/* Security access panel between doors */}
-                  <rect x="700" y="337" width="18" height="10" rx="2" fill="#ef4444" stroke="#f8fafc" strokeWidth="1" />
-                  {/* Entrance door bottom-right */}
-                  <rect x="964" y="510" width="12" height="86" fill="#94a3b8" />
-
-                  {/* Top-Left Office Decor: Credenza + Plant + TV + Sunset Painting + Bookshelf */}
-                  <g filter="url(#drop)">
-                    <rect x="44" y="64" width="44" height="260" rx="3" fill="#a17b54" />
-                    {/* Plant */}
-                    <circle cx="66" cy="94" r="20" fill="#2f6f44" />
-                    <circle cx="58" cy="88" r="11" fill="#46965e" />
-                    <circle cx="74" cy="100" r="10" fill="#3a824f" />
-                    {/* Wall-mounted black TV screen */}
-                    <rect x="172" y="38" width="122" height="16" rx="2" fill="#0f172a" />
-                    {/* Sunset painting */}
-                    <rect x="438" y="38" width="124" height="12" rx="1" fill="url(#sunsetArt)" />
-                    {/* Tall dark walnut bookshelf */}
-                    <rect x="678" y="102" width="44" height="196" rx="2" fill="#4e3d30" />
-                    <line x1="684" y1="142" x2="716" y2="142" stroke="#36291f" strokeWidth="2" />
-                    <line x1="684" y1="196" x2="716" y2="196" stroke="#36291f" strokeWidth="2" />
-                    <line x1="684" y1="248" x2="716" y2="248" stroke="#36291f" strokeWidth="2" />
-                  </g>
-
-                  {/* Bottom-Left Lab Decor: Blue Art + White Bookshelf + Lower Cabinet with Globe */}
-                  <g filter="url(#drop)">
-                    <rect x="52" y="352" width="210" height="12" fill="url(#blueArt)" />
-                    <rect x="272" y="352" width="60" height="36" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="2" />
-                    <rect x="52" y="592" width="210" height="28" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="2" />
-                    {/* Globe */}
-                    <circle cx="206" cy="606" r="16" fill="#60a5fa" stroke="#e2e8f0" strokeWidth="2" />
-                    <path d="M196 602c6-4 14 2 20-2M194 610c8 2 16-2 22 4" stroke="#4ade80" strokeWidth="4" fill="none" strokeLinecap="round" />
-                  </g>
-
-                  {/* Bottom-Right Lobby Decor: 2 Black Waiting Chairs + Side Table */}
-                  <g filter="url(#drop)">
-                    <rect x="886" y="400" width="54" height="46" rx="5" fill="#1e293b" />
-                    <rect x="928" y="400" width="12" height="46" rx="2" fill="#0f172a" />
-                    <rect x="886" y="458" width="54" height="46" rx="5" fill="#1e293b" />
-                    <rect x="928" y="458" width="12" height="46" rx="2" fill="#0f172a" />
-                    <rect x="900" y="516" width="38" height="32" rx="3" fill="#e5d5bc" />
-                  </g>
-
-                  {/* ========== INTERACTIVE STATION 1: BLUE TEAM SOC DESK (Top-Left Walnut Desk) ========== */}
-                  <g
-                    onClick={() => selectStation('blue-curated')}
-                    className="cursor-pointer transition-opacity"
-                    opacity={isVisible(stations[0]) ? 1 : 0.35}
-                    filter={activeStation === 'blue-curated' ? 'url(#glow)' : 'url(#drop)'}
-                  >
-                    {/* 2 guest chairs + 1 executive chair */}
-                    <rect x="166" y="158" width="54" height="42" rx="6" fill="#1f2937" />
-                    <rect x="234" y="158" width="54" height="42" rx="6" fill="#1f2937" />
-                    <circle cx="228" cy="286" r="24" fill="#1f2937" />
-                    {/* Walnut executive desk */}
-                    <rect x="136" y="198" width="184" height="74" rx="4" fill="#5c4636" stroke={activeStation === 'blue-curated' ? '#38bdf8' : '#3e2e23'} strokeWidth={activeStation === 'blue-curated' ? 4 : 2} />
-                    {/* Angled monitor + tablet */}
-                    <rect x="148" y="214" width="54" height="10" rx="2" fill="#0f172a" transform="rotate(-28 175 219)" />
-                    <rect x="218" y="220" width="44" height="30" rx="3" fill="#f8fafc" stroke="#0f172a" strokeWidth="4" />
-                    {/* Badge */}
-                    <rect x="144" y="130" width="168" height="24" rx="12" fill="#0f172a" fillOpacity="0.9" stroke="#38bdf8" strokeWidth="1.5" />
-                    <text x="228" y="146" textAnchor="middle" fill="#e0f2fe" fontSize="11.5" fontWeight="700">
-                      SOC Desk · {countFor('blue-curated')} labs
-                    </text>
-                  </g>
-
-                  {/* ========== INTERACTIVE STATION 2: CLASSIC INTEL ROUND TABLE (Top-Left Right Side) ========== */}
-                  <g
-                    onClick={() => selectStation('classic-blue')}
-                    className="cursor-pointer transition-opacity"
-                    opacity={isVisible(stations[3]) ? 1 : 0.35}
-                    filter={activeStation === 'classic-blue' ? 'url(#glow)' : 'url(#drop)'}
-                  >
-                    <circle cx="520" cy="264" r="22" fill="#64748b" />
-                    <circle cx="622" cy="196" r="22" fill="#64748b" />
-                    <circle cx="556" cy="190" r="56" fill="#f8fafc" stroke={activeStation === 'classic-blue' ? '#fbbf24' : '#cbd5e1'} strokeWidth={activeStation === 'classic-blue' ? 4.5 : 2} />
-                    {/* Coffee cups + laptop */}
-                    <circle cx="536" cy="176" r="8" fill="#334155" />
-                    <circle cx="578" cy="212" r="5" fill="#1e293b" />
-                    <rect x="556" y="168" width="26" height="20" rx="2" fill="#e2e8f0" stroke="#94a3b8" />
-                    <rect x="478" y="102" width="156" height="24" rx="12" fill="#0f172a" fillOpacity="0.9" stroke="#fbbf24" strokeWidth="1.5" />
-                    <text x="556" y="118" textAnchor="middle" fill="#fef3c7" fontSize="11.5" fontWeight="700">
-                      Intel Table · {countFor('classic-blue')} classic
-                    </text>
-                  </g>
-
-                  {/* ========== INTERACTIVE STATION 3: SERVER RACK CORRIDOR (Top-Right) ========== */}
-                  <g
-                    onClick={() => selectStation('classic-cloud')}
-                    className="cursor-pointer transition-opacity"
-                    opacity={isVisible(stations[4]) ? 1 : 0.35}
-                    filter={activeStation === 'classic-cloud' ? 'url(#glow)' : 'url(#drop)'}
-                  >
-                    {/* Left & right server racks */}
-                    <rect x="748" y="50" width="44" height="206" rx="2" fill="#334155" stroke={activeStation === 'classic-cloud' ? '#22d3ee' : '#1e293b'} strokeWidth={activeStation === 'classic-cloud' ? 3.5 : 1.5} />
-                    <rect x="908" y="50" width="44" height="206" rx="2" fill="#334155" stroke={activeStation === 'classic-cloud' ? '#22d3ee' : '#1e293b'} strokeWidth={activeStation === 'classic-cloud' ? 3.5 : 1.5} />
-                    {/* LED stripes */}
-                    {[72, 108, 144, 180, 216].map((y) => (
-                      <g key={y}>
-                        <line x1="756" y1={y} x2="784" y2={y} stroke="#475569" strokeWidth="2" />
-                        <circle cx="762" cy={y - 6} r="2.5" fill="#22d3ee" />
-                        <circle cx="772" cy={y - 6} r="2.5" fill="#34d399" />
-                        <line x1="916" y1={y} x2="944" y2={y} stroke="#475569" strokeWidth="2" />
-                        <circle cx="922" cy={y - 6} r="2.5" fill="#38bdf8" />
-                        <circle cx="932" cy={y - 6} r="2.5" fill="#34d399" />
-                      </g>
-                    ))}
-                    <rect x="768" y="274" width="164" height="24" rx="12" fill="#0f172a" fillOpacity="0.9" stroke="#22d3ee" strokeWidth="1.5" />
-                    <text x="850" y="290" textAnchor="middle" fill="#cffafe" fontSize="11.5" fontWeight="700">
-                      Server Room · {countFor('classic-cloud')} labs
-                    </text>
-                  </g>
-
-                  {/* ========== INTERACTIVE STATION 4: AI / LLM RED TEAM LAB (Bottom-Left Upper White Desk) ========== */}
-                  <g
-                    onClick={() => selectStation('ai-curated')}
-                    className="cursor-pointer transition-opacity"
-                    opacity={isVisible(stations[1]) ? 1 : 0.35}
-                    filter={activeStation === 'ai-curated' ? 'url(#glow)' : 'url(#drop)'}
-                  >
-                    <circle cx="144" cy="492" r="24" fill="#64748b" />
-                    <rect x="88" y="424" width="166" height="58" rx="3" fill="#ffffff" stroke={activeStation === 'ai-curated' ? '#a78bfa' : '#cbd5e1'} strokeWidth={activeStation === 'ai-curated' ? 4 : 2} />
-                    {/* White partition wing */}
-                    <rect x="242" y="400" width="12" height="106" rx="2" fill="#e2e8f0" stroke="#94a3b8" />
-                    {/* Laptop */}
-                    <g transform="rotate(-18 148 450)">
-                      <rect x="128" y="434" width="38" height="28" rx="2" fill="#1e3a8a" stroke="#94a3b8" strokeWidth="2" />
-                      <rect x="128" y="454" width="38" height="10" rx="1" fill="#e2e8f0" />
-                    </g>
-                    <rect x="88" y="392" width="146" height="24" rx="12" fill="#0f172a" fillOpacity="0.9" stroke="#a78bfa" strokeWidth="1.5" />
-                    <text x="161" y="408" textAnchor="middle" fill="#ede9fe" fontSize="11.5" fontWeight="700">
-                      AI Lab PC · {countFor('ai-curated')} labs
-                    </text>
-                  </g>
-
-                  {/* ========== INTERACTIVE STATION 5: WEB & OFFENSIVE PC (Bottom-Left Lower White Desk) ========== */}
-                  <g
-                    onClick={() => selectStation('web-curated')}
-                    className="cursor-pointer transition-opacity"
-                    opacity={isVisible(stations[2]) ? 1 : 0.35}
-                    filter={activeStation === 'web-curated' ? 'url(#glow)' : 'url(#drop)'}
-                  >
-                    <circle cx="388" cy="480" r="22" fill="#64748b" />
-                    <rect x="372" y="564" width="52" height="44" rx="6" fill="#2563eb" />
-                    <rect x="312" y="504" width="176" height="58" rx="3" fill="#ffffff" stroke={activeStation === 'web-curated' ? '#34d399' : '#cbd5e1'} strokeWidth={activeStation === 'web-curated' ? 4 : 2} />
-                    {/* Laptop */}
-                    <g transform="rotate(24 416 530)">
-                      <rect x="398" y="514" width="38" height="26" rx="2" fill="#0f172a" stroke="#94a3b8" strokeWidth="2" />
-                      <rect x="398" y="532" width="38" height="10" rx="1" fill="#e2e8f0" />
-                    </g>
-                    <rect x="318" y="468" width="150" height="24" rx="12" fill="#0f172a" fillOpacity="0.9" stroke="#34d399" strokeWidth="1.5" />
-                    <text x="393" y="484" textAnchor="middle" fill="#d1fae5" fontSize="11.5" fontWeight="700">
-                      Web PC · {countFor('web-curated')} labs
-                    </text>
-                  </g>
-
-                  {/* ========== INTERACTIVE STATION 6: RECEPTION COUNTER (Bottom-Right Curved Desk) ========== */}
-                  <g
-                    onClick={() => selectStation('classic-offense')}
-                    className="cursor-pointer transition-opacity"
-                    opacity={isVisible(stations[5]) ? 1 : 0.35}
-                    filter={activeStation === 'classic-offense' ? 'url(#glow)' : 'url(#drop)'}
-                  >
-                    <circle cx="628" cy="566" r="22" fill="#64748b" />
-                    {/* Curved light-blue reception counter */}
-                    <path
-                      d="M686 456 C748 486 766 548 756 618 L704 618 C712 556 694 510 648 484 Z"
-                      fill="#bfdbfe"
-                      stroke={activeStation === 'classic-offense' ? '#fb7185' : '#60a5fa'}
-                      strokeWidth={activeStation === 'classic-offense' ? 4 : 2}
-                    />
-                    <rect x="646" y="422" width="174" height="24" rx="12" fill="#0f172a" fillOpacity="0.9" stroke="#fb7185" strokeWidth="1.5" />
-                    <text x="733" y="438" textAnchor="middle" fill="#ffe4e6" fontSize="11.5" fontWeight="700">
-                      Reception · {countFor('classic-offense')} classic
-                    </text>
-                  </g>
-                </svg>
-              </div>
+              <CyberOffice3D
+                activeStation={activeStation}
+                onSelectStation={selectStation}
+                stationMeta={stationMeta}
+              />
 
               {/* Quick Station Selector Pills */}
               <div className="mt-3 flex flex-wrap gap-1.5">
